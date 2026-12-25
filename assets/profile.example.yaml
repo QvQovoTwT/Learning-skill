@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "preferences": {
+    "major": "",
+    "level": "",
+    "background": "",
+    "subjects": [],
+    "goal": "",
+    "depth": "",
+    "examples": "",
+    "derivation": "",
+    "practice": "",
+    "minutes_per_day": null,
+    "format": "auto",
+    "mode": "system"
+  },
+  "courses": {},
+  "groups": {}
+}

@@ -1,0 +1,83 @@
+{
+  "topics": [
+    {
+      "id": "conditional",
+      "focus": true,
+      "importance": 3,
+      "reason": "指定先掌握样本空间的变化"
+    },
+    {
+      "id": "bayes",
+      "importance": 3
+    },
+    {
+      "id": "total",
+      "importance": 2
+    },
+    {
+      "id": "variance",
+      "included": false
+    }
+  ],
+  "papers": [
+    {
+      "id": "a",
+      "questions": [
+        {
+          "number": "1",
+          "prompt": "晚点时下雨的概率是多少？",
+          "main": "bayes",
+          "aux": [
+            "total"
+          ],
+          "points": 6
+        },
+        {
+          "number": "2",
+          "prompt": "求通勤时长的方差。",
+          "main": "variance",
+          "points": 9
+        }
+      ]
+    },
+    {
+      "id": "a-copy",
+      "questions": [
+        {
+          "number": "1",
+          "prompt": "晚点时下雨的概率是多少？",
+          "main": "bayes",
+          "aux": [
+            "total"
+          ],
+          "points": 6
+        },
+        {
+          "number": "2",
+          "prompt": "求通勤时长的方差。",
+          "main": "variance",
+          "points": 9
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "questions": [
+        {
+          "number": "1",
+          "prompt": "写出方差的定义。",
+          "main": "variance",
+          "points": 3
+        },
+        {
+          "number": "2",
+          "prompt": "检测为阳性时，产品有瑕疵的概率是多少？",
+          "main": "bayes",
+          "aux": [
+            "conditional"
+          ]
+        }
+      ]
+    }
+  ]
+}

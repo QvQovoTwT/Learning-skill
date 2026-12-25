@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>概率论复习手册</title>
+  <style>:root { --ink:#1f2a2a; --muted:#596969; --line:#dce5e1; --paper:#fffdf8; --surface:#fff; --wash:#f0f5f1; --teal:#106f6c; --deep:#105653; --gold:#c38938; --rose:#a85161; --shadow:0 18px 50px #21463b0f; --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; --sans:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.8 var(--sans); overflow-wrap:anywhere }
+button,input,textarea { font:inherit }
+button { cursor:pointer }
+a { color:inherit; text-decoration:none }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px solid #c3893880; outline-offset:3px }
+.skip { position:fixed; top:-60px; left:20px; background:var(--deep); color:white; padding:8px 16px; z-index:5 }
+.skip:focus { top:12px }
+.shell { display:grid; grid-template-columns:267px minmax(0,1fr); min-height:100vh }
+.sidebar { border-right:1px solid var(--line); background:#f5f8f4; padding:28px 20px 20px; display:flex; flex-direction:column; gap:18px; height:100vh; position:sticky; top:0 }
+.brand { display:flex; gap:12px; align-items:center; padding:3px 7px 20px; border-bottom:1px solid var(--line) }
+.brand-mark { width:38px; height:38px; display:grid; place-items:center; background:var(--deep); color:#e4bd75; border-radius:13px; font:27px var(--serif) }
+.brand strong { display:block; font:600 19px/1.4 var(--serif); letter-spacing:.04em }
+.brand small { font:10px/1.4 var(--sans); letter-spacing:.18em; color:var(--muted) }
+.search { height:43px; flex-shrink:0; border:1px solid var(--line); background:var(--surface); border-radius:10px; display:flex; align-items:center; padding:0 11px; gap:8px; color:var(--teal) }
+.search input { border:0; outline:0; background:none; width:100%; font-size:13px }
+.course-switcher { display:flex; gap:6px; flex-wrap:wrap; max-height:25vh; overflow:auto }
+.course-switcher a { border:1px solid var(--line); background:transparent; border-radius:999px; padding:5px 10px; font-size:12px; color:var(--muted) }
+.course-switcher a.active { background:var(--deep); color:white; border-color:var(--deep) }
+.topic-nav { overflow:auto; min-height:0; flex:1; padding-right:2px }
+.nav-chapter { font-size:11px; color:var(--muted); letter-spacing:.08em; margin:19px 8px 5px }
+.nav-topic { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:8px; font-size:13px; color:#49605d }
+.nav-topic:hover { background:#e7f0eb }
+.nav-topic.active { background:#dcece6; color:var(--deep); font-weight:700 }
+.nav-topic b { margin-left:auto; font-size:10px; color:var(--teal) }
+.side-foot { border-top:1px solid var(--line); padding-top:14px; display:grid; gap:8px }
+.text-button { border:0; background:none; text-align:left; color:var(--teal); font-size:12px; padding:0 }
+.side-foot span { font-size:11px; color:var(--muted) }
+main { min-width:0 }
+.topbar { height:76px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; padding:0 clamp(25px,4.2vw,78px); color:var(--muted); font-size:12px }
+.topbar #crumb { color:var(--deep); font-weight:600 }
+.topbar #clock { font-variant-numeric:tabular-nums }
+.page { max-width:1210px; margin:auto; padding:42px clamp(25px,4.2vw,78px) 80px }
+.eyebrow { color:var(--teal); font-size:11px; letter-spacing:.14em; text-transform:uppercase }
+.title { font:600 clamp(31px,4vw,52px)/1.25 var(--serif); letter-spacing:-.025em; margin:8px 0 14px }
+.lead { max-width:760px; color:#536866; font-size:16px }
+.hero { display:flex; justify-content:space-between; gap:30px; align-items:end; border-bottom:1px solid var(--line); padding-bottom:29px; margin-bottom:28px }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:26px }
+.content-card,.side-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow) }
+.content-card { padding:26px }
+.side-card { padding:20px; align-self:start; position:sticky; top:20px; max-height:calc(100vh - 40px); overflow:auto }
+.side-card h3 { font:600 16px var(--serif); margin:0 0 13px }
+.side-card a { display:block; padding:7px 0; color:var(--teal); font-size:13px }
+.priority { display:inline-flex; border-radius:999px; padding:4px 9px; font-size:11px; font-weight:700 }
+.priority.core { color:#8e5b1d; background:#fbefd9 }
+.priority.normal { color:#28716a; background:#e5f3ed }
+.priority.extra { color:#736d72; background:#eff0ef }
+.topic-title { font:600 30px/1.35 var(--serif); margin:8px 0 }
+.topic-meta { display:flex; gap:7px; align-items:center; flex-wrap:wrap }
+.why { background:#f2f7f2; border-left:3px solid var(--teal); padding:13px 16px; margin:20px 0; color:#365d57 }
+.section { border-top:1px solid var(--line); padding:21px 0 0; margin-top:25px }
+.section h3 { font:600 18px var(--serif); margin:0 0 9px }
+.example { background:#f7f4eb; border-radius:11px; padding:17px; margin:13px 0 }
+.example .prompt { font-weight:650 }
+.steps { padding-left:23px }
+.steps li { padding:2px 0 }
+.pitfall { color:#7f4852 }
+.question { border-top:1px solid var(--line); padding:21px 0 }
+.question:first-child { border-top:0 }
+.question-head { display:flex; gap:10px; align-items:start }
+.q-no { font:12px var(--sans); color:var(--teal); padding-top:4px }
+.q-prompt { font-weight:650 }
+.options { display:grid; gap:8px; margin:12px 0 12px 25px }
+.option { border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 12px; text-align:left; color:var(--ink) }
+.option:hover { border-color:var(--teal) }
+.option.selected { border-color:var(--teal); background:#eaf6f0 }
+.option.correct { border-color:#4c956a; background:#ecf7ed }
+.option.wrong { border-color:#b85c64; background:#fff0f0 }
+.answer-box { margin:12px 0 0 25px; border-left:3px solid var(--gold); background:#fff9ed; padding:11px 14px; font-size:13px }
+.answer-box[hidden] { display:none }
+.question-actions { display:flex; align-items:center; gap:9px; margin-left:25px; flex-wrap:wrap }
+.btn { border:1px solid var(--teal); background:var(--teal); color:#fff; border-radius:8px; padding:8px 13px; font-size:12px }
+.btn.secondary { background:transparent; color:var(--teal) }
+.btn.star { border-color:var(--line); background:#fff; color:var(--muted) }
+.btn.star.saved { color:var(--rose); border-color:#e2b5bd; background:#fff4f5 }
+.short-input { width:min(100%,650px); min-height:70px; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical }
+.rubric { color:var(--muted); font-size:12px }
+.note { width:100%; min-height:100px; border:1px solid var(--line); border-radius:8px; padding:11px; resize:vertical; background:#fffefa }
+.empty { padding:60px 10px; text-align:center; color:var(--muted) }
+.search-results { display:grid; gap:10px }
+.result { padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--surface) }
+.result:hover { border-color:var(--teal) }
+.result b { color:var(--deep) }
+.result small { display:block; color:var(--muted) }
+.toast { position:fixed; right:24px; bottom:24px; background:var(--deep); color:#fff; padding:10px 15px; border-radius:8px; opacity:0; transform:translateY(10px); transition:.2s; pointer-events:none }
+.toast.show { opacity:1; transform:none }
+.progress { height:6px; background:#e6eeea; border-radius:99px; overflow:hidden }
+.progress i { display:block; height:100%; background:var(--teal) }
+h2 { font:600 21px/1.3 var(--serif); margin:0 0 17px }
+small,.muted { color:var(--muted); font-size:13px }
+summary { cursor:pointer; font:600 18px/1.5 var(--serif); margin-bottom:10px }
+summary::marker,.steps li::marker { color:var(--teal) }
+a:hover,.text-button:hover { color:var(--deep); text-decoration:underline; text-underline-offset:3px }
+.page :is(.lead,p,.steps li,.option,.q-prompt,.note-text,.prompt,.why,.result small,.reference small) { white-space:pre-wrap }
+.sidebar { scrollbar-width:thin }
+.brand-mark { flex-shrink:0 }
+.search:focus-within { border-color:var(--teal) }
+.search input:focus-visible { outline:none }
+.course-switcher:empty { display:none }
+.side-foot { grid-template-columns:1fr 1fr }
+.side-foot span { grid-column:1/-1 }
+.side-foot .warning { color:var(--rose) }
+.nav-topic b { white-space:nowrap }
+.content-card,.side-card { min-width:0 }
+.counter { font-size:12px; color:var(--muted); margin-bottom:9px }
+.counter b { font:36px/1.1 var(--serif); color:var(--deep) }
+.side-card .btn { text-align:center; background:var(--deep); color:#fff; padding:9px 12px }
+.priority-row { display:grid; grid-template-columns:32px 1fr 20px; align-items:center; padding:21px 17px; gap:8px }
+.priority-row:hover,.nav-topic:hover { text-decoration:none }
+.priority-row b { font-size:17px }
+.priority-row .index { font:21px var(--serif); color:var(--gold) }
+.priority-row .arrow { font-size:20px; color:var(--teal) }
+.priority-row small { margin-top:4px }
+.jump { display:block; width:100%; padding:5px 0; font-size:14px }
+.finish { display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:15px }
+.finish a,.review-link,.reference a,.empty a { color:var(--teal); font-size:13px }
+.reference,.coverage-row { padding:12px 0 }
+.reference strong { font-size:13px }
+.reference small { display:block }
+.coverage-row+.coverage-row,.reference+.reference { border-top:1px solid var(--line) }
+.chapter+.chapter { margin-top:18px }
+.quick li { margin-block:17px; font-size:17px }
+.btn:hover { background:var(--deep); color:white }
+.btn.secondary:hover,.btn.star:hover { background:#edf6ef; color:var(--deep) }
+.short-input { display:block; margin:12px 0 12px 25px; width:calc(100% - 25px) }
+.short-input:read-only { background:var(--wash) }
+.option:disabled { cursor:default }
+.option:not(:disabled):hover { background:#e5f3ed }
+.hints { margin:12px 0 12px 25px; font-size:13px; color:var(--deep) }
+.hints summary,.answer-box summary { font:600 13px/1.5 var(--sans); margin:7px 0 }
+.rubric label { display:block; font-size:14px; cursor:pointer }
+.rubric input { accent-color:var(--teal); margin-right:8px }
+.rubric button { margin-top:8px }
+.question,.section,.chapter { scroll-margin-top:24px }
+.toast { max-width:min(420px,90vw) }
+@media(max-width:1050px){
+.shell { grid-template-columns:222px minmax(0,1fr) }
+.layout { grid-template-columns:1fr }
+.side-card { position:static; max-height:none }
+.page>.hero+.layout>.side-card { grid-row:1 }
+.topbar,.page { padding-inline:28px }
+}
+#toggle-nav { display:none }
+@media(max-width:650px){
+#toggle-nav { display:block; margin-left:auto; white-space:nowrap }
+.sidebar:not(.expanded) :is(.topic-nav,.course-switcher,.side-foot) { display:none }
+.sidebar:not(.expanded):has(.warning) .side-foot { display:flex }
+.shell { display:block }
+.sidebar { height:auto; position:relative; padding:16px; gap:11px }
+.topic-nav { max-height:190px; flex:auto }
+.side-foot { display:flex; gap:13px; flex-wrap:wrap }
+.topbar { min-height:56px; height:auto; padding:8px 16px; gap:12px }
+.page { padding:25px 16px 60px }
+.hero { display:block }
+.content-card { padding:18px }
+.topic-title { font-size:26px }
+.title { font-size:35px }
+}
+@media(prefers-reduced-motion:reduce){
+html { scroll-behavior:auto }
+.toast { transition:none }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#content">跳到复习内容</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="课程导航">
+      <div class="brand"><span class="brand-mark">⌁</span><div><strong id="brand-title">课程复习</strong><small>Learning-skill</small></div><button class="text-button" id="toggle-nav" type="button" aria-controls="topic-nav course-switcher" aria-expanded="false">目录</button></div>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索知识点、别名或题目" autocomplete="off"></label>
+      <div id="course-switcher" class="course-switcher" aria-label="切换课程"></div>
+      <nav id="topic-nav" class="topic-nav"></nav>
+      <div class="side-foot"><button class="text-button" data-action="export">导出复习进度</button><button class="text-button" data-action="import">导入复习进度</button><input id="import-file" type="file" accept="application/json" hidden><span id="save-state">仅保存在本机</span></div>
+    </aside>
+    <main id="content" tabindex="-1">
+      <header class="topbar"><span id="crumb">课程复习</span><span id="clock"></span></header>
+      <div id="app"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script id="course-data" type="application/json">{"title":"概率论复习手册","courses":[{"id":"probability","title":"概率论复习手册","subject":"概率论","mode":"system","scope":"条件概率、独立性、全概率与贝叶斯公式","overview":"一列晚点的车，能告诉你今天下雨的可能性吗？从数清分母开始，沿着同一组通勤记录，学会从原因推结果，再从结果反推原因。","sources":[{"id":"notes","kind":"original","title":"通勤记录与概率推断 · 自编教学案例","edition":"教学示例 1.0"}],"topics":[{"id":"conditional","chapter":"01　条件与关系","title":"条件概率","aliases":["分母","已知","乘法公式","条件概率的定义"],"priority":"core","reason":"后续三个主题都需要正确选择分母。","intro":"已知一件事发生后，只在符合这个条件的样本中重新计算比例。","why":"下雨天出门需要多留几分钟吗？所有通勤日的晚点率无法直接回答这个问题。","explanation":"记 R 为下雨，D 为列车晚点。已知 R 时，分母缩小到所有雨天，分子是既下雨又晚点的日子。只要 P(R) \u003e 0，就有 P(D | R) = P(D ∩ R) / P(R)。这里用一组等可能抽取的记录来表示概率。","steps":["先读竖线右边，确定已知事件。","找到同时满足两个事件的交集。","除以条件事件的概率。反过来相乘可得 P(D ∩ R) = P(R) × P(D | R)。"],"example":{"prompt":"从 100 天里随机抽一天。20 天有雨，其中 8 天晚点。晴天另有 12 天晚点。已知下雨，晚点的概率是多少？","steps":["雨天共有 20 天，只有这 20 天进入分母。","8 天同时满足下雨、晚点，因此计算 8 / 20。"],"answer":"40%。若不限定雨天，晚点率才是 (8 + 12) / 100 = 20%。"},"pitfalls":["用 100 作分母求得 8%，表示下雨且晚点的联合概率。","P(R) = 0 时，不能使用这条比值公式。"],"related":[{"topic":"independent","label":"下一步 · 判断条件是否有影响"},{"topic":"bayes","label":"易混 · 反向条件"}],"refs":[{"source":"notes","location":"01　条件与关系 · 条件概率","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"independent","chapter":"01　条件与关系","title":"独立与互斥","aliases":["独立性","互不相容","不相交"],"priority":"normal","reason":"判断能否直接相乘，避免把两类事件关系混淆。","intro":"互斥意味着不能同时出现。独立意味着知道一件事发生后，另一件事的概率保持不变。","why":"分析故障率时，如果两条线路共用供电系统，直接把各自故障率相乘可能大幅低估同时故障的风险。","explanation":"独立的判据是 P(A ∩ B) = P(A) × P(B)，即使其中一个事件概率为零也可用。互斥要求 A ∩ B 为空集。对于正概率的互斥事件，交集概率是 0，乘积大于 0，因此不独立。","steps":["分别求两个边际概率。","用实际交集概率与边际概率乘积比较。","判断互斥时另看能否同时发生。"],"example":{"prompt":"仍用通勤样本。20 天有雨，20 天晚点，8 天两者同时发生。下雨与晚点独立吗？","steps":["P(R) × P(D) = 0.2 × 0.2 = 0.04。","实际 P(R ∩ D) = 0.08，与 0.04 不同。"],"answer":"不独立，也不互斥。样本中的关联本身不能证明因果。"},"pitfalls":["只有独立或能推出独立时，才可把交集概率写成两个边际概率的乘积。"],"related":[{"topic":"conditional","label":"前置 · 条件概率"},{"topic":"total","label":"辨析 · 互斥分组"}],"refs":[{"source":"notes","location":"01　条件与关系 · 独立与互斥","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"total","chapter":"02　从原因到结果","title":"全概率公式","aliases":["加权平均","划分","概率树"],"priority":"core","reason":"同时解决混合人群的总体概率和贝叶斯公式的分母。","intro":"把能产生同一结果的所有路径分开计算，再加起来。","why":"不同车次乘客人数不同。直接平均各车次的迟到比例，会把小车次的影响放大。","explanation":"如果 B₁ 到 Bₙ 互斥、覆盖全部情况且概率为正，就有 P(A) = Σ P(Bᵢ) × P(A | Bᵢ)。每一项都是某一组中发生 A 的联合概率。","steps":["列出不重叠、不遗漏的原因分组。","分别用组所占比例乘以组内发生率。","把各路径相加，检查结果是否落在各组发生率的最小值与最大值之间。"],"example":{"prompt":"雨天占 20%，雨天晚点率 40%，非雨天晚点率 15%。随机抽一天，晚点概率是多少？","steps":["雨天且晚点的概率为 0.2 × 0.4 = 0.08。","非雨天且晚点的概率为 0.8 × 0.15 = 0.12。","两条路径互斥，可以直接相加。"],"answer":"P(D) = 0.08 + 0.12 = 0.20，即 20%。"},"pitfalls":["不能简单取 (40% + 15%) / 2。两组的权重分别是 20% 和 80%。"],"related":[{"topic":"conditional","label":"前置 · 乘法公式"},{"topic":"bayes","label":"应用 · 计算分母"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 全概率公式","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"bayes","chapter":"02　从原因到结果","title":"贝叶斯公式","aliases":["条件反转","后验","先验","Bayes"],"priority":"core","reason":"适合解决观察结果后反推原因的问题，常与全概率一起使用。","intro":"观察到结果后，比较每条原因路径对这个结果贡献了多少。","why":"收到异常提醒时，你关心的是“已经提醒的事件里有多少真的异常”。单看系统发现异常的能力还不够。","explanation":"P(B | A) = P(B) × P(A | B) / P(A)，分母必须大于零。P(B) 是看到证据前的先验，P(A | B) 描述该原因下出现证据的可能性。证据出现后更新得到 P(B | A)。","steps":["先写清正在反推哪个原因。","用乘法公式求该原因且出现证据的联合概率。","用全概率公式计算证据出现的总概率，再求比值。"],"example":{"prompt":"一条新线路上，雨天占 25%，雨天晚点率 60%，其余天气晚点率 20%。列车已晚点，今天下雨的概率是多少？","steps":["雨天且晚点的概率为 0.25 × 0.60 = 0.15。","总晚点率为 0.15 + 0.75 × 0.20 = 0.30。","在晚点的日子里，雨天所占比例为 0.15 / 0.30。"],"answer":"50%。这与已知雨天时的晚点概率 60% 不同。"},"pitfalls":["看到 P(A | B) 时先确认问题要的条件方向。","遗漏其他原因导致的晚点，会把后验误算成 100%。"],"related":[{"topic":"total","label":"前置 · 全概率"},{"topic":"conditional","label":"对照 · 正向条件"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 贝叶斯公式","note":"本节数据为自编示例，用来说明计算条件。"}]}],"questions":[{"id":"rain-denominator","topic":"conditional","stage":"topic","type":"single","origin":"original","prompt":"从 60 天的记录中随机抽一天，其中 15 天下雨，雨天中有 6 天晚点。已知是雨天，晚点的概率为多少？","options":["10%","25%","40%","60%"],"answer":[2],"hints":["只看雨天。"],"explanation":"分母是 15，分子是 6，所以 6 / 15 = 40%。10% 对应两个事件同时发生。"},{"id":"joint","topic":"conditional","stage":"topic","type":"short","origin":"original","prompt":"P(A) = 0.6，P(B | A) = 0.25。求 P(A ∩ B)，并写出使用的关系式。","answer":"P(A ∩ B) = P(A) × P(B | A) = 0.15。","hints":["把条件概率定义中的分母乘回去。"],"explanation":"先限定 A，再考虑 A 中有多少满足 B，计算不需要额外假设独立。","rubric":["写出联合概率的乘法公式","算出 0.15 且没有假设独立"]},{"id":"event-pair","topic":"independent","stage":"topic","type":"multiple","origin":"original","prompt":"掷一枚均匀六面骰子一次，A 表示偶数，B 表示大于 4。下列哪些陈述成立？","options":["P(A ∩ B) = 1/6","A 与 B 互斥","A 与 B 独立","P(A | B) = 1/2"],"answer":[0,2,3],"hints":["把大于 4 的结果列成集合。"],"explanation":"交集只有 6。两事件概率乘积等于 (1/2) × (1/3) = 1/6。交集非空，所以不互斥。"},{"id":"relation-check","topic":"independent","stage":"chapter","type":"short","origin":"original","prompt":"一本书从两个互斥且都有借阅记录的分区中随机选出。A、B 分别表示来自这两个区。能否同时认定 A、B 独立？为什么？","answer":"不能。交集概率为零，但两个边际概率的乘积为正。","hints":["写出两个不同的判据。"],"explanation":"知道来自 A 区后，来自 B 区的概率从正数变为 0。","rubric":["指出交集为空","比较交集概率与边际乘积"]},{"id":"weighted","topic":"total","stage":"topic","type":"single","origin":"original","prompt":"甲线承担 70% 运量，晚点率 10%；乙线承担其余运量，晚点率 20%。随机选择一名乘客，其乘坐线路晚点的概率是多少？","options":["13%","15%","17%","30%"],"answer":[0],"hints":["按乘客比例加权。"],"explanation":"0.7 × 0.1 + 0.3 × 0.2 = 0.13。直接平均的 15% 对应两条线路等权。"},{"id":"partition","topic":"total","stage":"topic","type":"multiple","origin":"original","prompt":"按“下雨”和“刮风”划分通勤日来套用全概率公式，可能有哪些问题？","options":["会遗漏无雨无风日","会重复统计风雨交加日","任何天气都被恰好计入一次","两组必须一样大"],"answer":[0,1],"hints":["检查互斥性和完备性。"],"explanation":"雨与风可以同时发生，也可能都不发生。可改用下雨和不下雨两组。"},{"id":"prior","topic":"bayes","stage":"topic","type":"single","origin":"original","prompt":"100 件产品中有 4 件次品，检查找出了全部 4 件，并误报了 6 件合格品。随机挑一件被标记的产品，它是次品的概率是多少？","options":["4%","40%","60%","100%"],"answer":[1],"hints":["被标记的一共有几件？"],"explanation":"全部标记中有 4 件真次品和 6 件误报，因此答案为 4 / 10。"},{"id":"inverse","topic":"bayes","stage":"topic","type":"short","origin":"original","prompt":"已知 P(A | B) = 0.9，能否断定 P(B | A) 也等于 0.9？请陈述理由。","answer":"不能。还需要考虑 P(B) 与 P(A) 的比值。","hints":["写出两个条件概率的共同分子。"],"explanation":"两个条件概率的分子都是联合概率，分母分别为 P(B) 与 P(A)。没有两者相等的条件，不能直接交换。","rubric":["指出条件方向不同","说明还需两个边际概率或其比值"]},{"id":"factory","topic":"bayes","stage":"chapter","type":"short","origin":"original","prompt":"两台机器产量占比为 60% 和 40%，次品率分别为 2% 和 3%。求总体次品率，再求随机抽到的次品来自第二台的概率。","answer":"总体次品率为 2.4%，次品来自第二台的概率为 50%。","hints":["先算两台机器各自贡献的次品占比。"],"explanation":"第一台贡献 0.6 × 0.02 = 0.012，第二台贡献 0.4 × 0.03 = 0.012。合计 0.024。第二台占所有次品的 0.012 / 0.024 = 0.5。","rubric":["两条路径各为 0.012","求出总体次品率 0.024","用第二条路径除以总体次品率"]}],"quick":["看见“已知”先圈定样本空间。P(A | B) = P(A ∩ B) / P(B)，要求 P(B) \u003e 0。","独立看乘积，互斥看交集。两个正概率事件若互斥，就一定不独立。","按原因分组，分组要互斥且覆盖全部情况。各组占比乘组内发生率，再求和。","反推原因时，把目标路径的概率除以所有能产生该结果的路径概率。","最后检查：每个概率在 0 与 1 之间。所有互斥且完备的后验之和应为 1。"],"coverage":[{"label":"01　条件与关系 · 条件概率","status":"重点讲解","note":"后续三个主题都需要正确选择分母。"},{"label":"01　条件与关系 · 独立与互斥","status":"重点讲解","note":"判断能否直接相乘，避免把两类事件关系混淆。"},{"label":"02　从原因到结果 · 全概率公式","status":"重点讲解","note":"同时解决混合人群的总体概率和贝叶斯公式的分母。"},{"label":"02　从原因到结果 · 贝叶斯公式","status":"重点讲解","note":"适合解决观察结果后反推原因的问题，常与全概率一起使用。"}]}]}</script>
+  <script>(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const {title, courses} = JSON.parse($('#course-data').textContent);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+  const pad = n => String(n).padStart(2, '0');
+  const date = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  };
+  const priorities = {core:'核心掌握', normal:'建议掌握', extra:'按需了解'};
+  const modes = {system:'系统复习', exam:'考前复习', quick:'快速复习'};
+  const origins = {original:'自编题', excerpt:'原题节选', adapted:'改编题'};
+  const types = {single:'单选', multiple:'多选', short:'简答'};
+  const screens = {home:'复习首页', chapter:'章节自测', wrong:'错题回顾', saved:'收藏题目',
+                   notes:'笔记与日期', quick:'考前速查', sources:'来源与覆盖'};
+  const lookup = (list, id) => list.find(x => x.id === id);
+  let course, state, section, current;
+  let toastTimer;
+  function notify(message) {
+    clearTimeout(toastTimer);
+    $('#toast').textContent = message;
+    $('#toast').classList.add('show');
+    toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3000);
+  }
+
+  // Store only study records. The course content and answer key live in the HTML.
+  // Keep the original key so existing lesson history survives the project rename.
+  const storageKey = c => 'course-review:v1:' + c.id;
+  const blankTopic = () => ({note:'', done:false, dates:[]});
+  const blankQuestion = () => ({selected:[], text:'', favorite:false, wrong:false,
+    submitted:false, hint:0, checks:[], grade:null});
+  const ensure = condition => { if (!condition) throw Error('复习记录格式不符'); };
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const indices = (v, n) => Array.isArray(v) && new Set(v).size === v.length &&
+    v.every(i => Number.isInteger(i) && i >= 0 && i < n);
+  function restore(c, input = {topics:{}, questions:{}}) {
+    ensure(record(input) && record(input.topics) && record(input.questions));
+    const result = {topics:Object.create(null), questions:Object.create(null)};
+    for (const t of c.topics) {
+      const item = Object.hasOwn(input.topics, t.id) ? input.topics[t.id] : blankTopic();
+      ensure(record(item) && typeof item.note === 'string' && typeof item.done === 'boolean' &&
+        Array.isArray(item.dates) && item.dates.every(v => typeof v === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v))));
+      result.topics[t.id] = {note:item.note, done:item.done, dates:[...new Set(item.dates)].sort()};
+    }
+    for (const q of c.questions) {
+      const a = Object.hasOwn(input.questions, q.id) ? input.questions[q.id] : blankQuestion();
+      ensure(record(a) && typeof a.text === 'string' &&
+        ['favorite','wrong','submitted'].every(k => typeof a[k] === 'boolean') &&
+        [true,false,null].includes(a.grade) && Number.isInteger(a.hint) && a.hint >= 0 &&
+        indices(a.selected, q.options?.length || 0) && (q.type !== 'single' || a.selected.length <= 1));
+      const saved = blankQuestion();
+      for (const k of Object.keys(saved)) saved[k] = a[k];
+      saved.hint = Math.min(a.hint, q.hints.length);
+      ensure(Array.isArray(a.checks) && a.checks.every(i => Number.isInteger(i) && i >= 0));
+      saved.checks = [...new Set(a.checks)].filter(i => i < (q.rubric?.length || 0));
+      result.questions[q.id] = saved;
+    }
+    return result;
+  }
+  const memory = new Map();
+  const blocked = new Set();
+  function storageWarning() {
+    $('#save-state').textContent = '无法读写本机记录，请及时导出';
+    $('#save-state').classList.add('warning');
+  }
+  for (const c of courses) {
+    try {
+      const raw = localStorage.getItem(storageKey(c));
+      memory.set(c.id, restore(c, raw === null ? undefined : JSON.parse(raw)));
+    } catch {
+      memory.set(c.id, restore(c));
+      blocked.add(c.id);
+      storageWarning();
+    }
+  }
+  function persist(c) {
+    if (blocked.has(c.id)) return;
+    try { localStorage.setItem(storageKey(c), JSON.stringify(memory.get(c.id))); }
+    catch { storageWarning(); }
+  }
+  function activity(id) {
+    const dates = state.topics[id].dates;
+    if (!dates.includes(date())) dates.push(date());
+    $('#clock').textContent = date();
+    persist(course);
+  }
+  function exportFile() {
+    const data = {version:1, courses:Object.fromEntries(memory)};
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'}));
+    link.download = `learning-skill-${date()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+  $('#import-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      ensure(data?.version === 1 && record(data.courses));
+      const matched = courses.filter(c => Object.hasOwn(data.courses, c.id));
+      if (!matched.length) return notify('未找到当前课程的记录');
+      // Validate every record before replacing any course. Keep new topics missing in old exports.
+      const incoming = matched.map(c => {
+        const previous = memory.get(c.id);
+        const item = data.courses[c.id];
+        ensure(record(item) && record(item.topics) && record(item.questions));
+        const merged = {topics:{...previous.topics,...item.topics},
+                        questions:{...previous.questions,...item.questions}};
+        return [c, restore(c, merged)];
+      });
+      if (!confirm('将用导入的记录覆盖同名条目。涉及课程为 ' + matched.map(c => c.title).join('、') + '。继续吗？')) return;
+      for (const [c, data] of incoming) {
+        memory.set(c.id, data);
+        persist(c);
+      }
+      render();
+      notify('复习记录已恢复');
+    } catch { notify('导入失败，请使用本站导出的 JSON 进度文件'); }
+  });
+
+  const addr = (path, c = course) => '#' + c.id + '/' + path;
+  const topicLink = (t, c = course) => addr('topic/' + t.id, c);
+  const badge = t => `<span class="priority ${t.priority}">${priorities[t.priority]}</span>`;
+  const sequence = texts => `<ol class="steps">${texts.map(v => `<li>${esc(v)}</li>`).join('')}</ol>`;
+  const chapters = () => [...new Set(course.topics.map(t => t.chapter))];
+  const selectedQuestions = name => course.questions.filter(q =>
+    name === 'wrong' ? state.questions[q.id].wrong : state.questions[q.id].favorite);
+  const action = (key, text, style='secondary') =>
+    `<button class="btn ${style}" type="button" data-action="${key}">${esc(text)}</button>`;
+  function nav() {
+    const navLink = (path, text, meta = '') => {
+      const active = path === (current ? 'topic/' + current.id : section);
+      return `<a class="nav-topic${active ? ' active' : ''}" href="${addr(path)}" ${active ? 'aria-current="page"' : ''}>${esc(text)}<b>${esc(meta)}</b></a>`;
+    };
+    $('#course-switcher').innerHTML = courses.length < 2 ? '' : courses.map(c =>
+      `<a href="${addr('home', c)}" class="${c === course ? 'active' : ''}">${esc(c.subject)}</a>`).join('');
+    $('#topic-nav').innerHTML = Object.entries(screens).map(([id, label]) => navLink(id, label,
+      ['wrong','saved'].includes(id) ? selectedQuestions(id).length : '')).join('') +
+      chapters().map(chapter => `<div class="nav-chapter">${esc(chapter)}</div>` +
+        course.topics.filter(t => t.chapter === chapter).map(t => navLink('topic/' + t.id, t.title,
+          state.topics[t.id].done ? '✓' : t.priority === 'core' ? '核心' : '')).join('')).join('');
+  }
+  function pageHeading(name, lead = '') {
+    return `<div class="hero"><div><div class="eyebrow">${esc(course.subject)}　/　${modes[course.mode]}</div>
+      <h1 class="title">${esc(name)}</h1>${lead ? `<div class="lead">${esc(lead)}</div>` : ''}</div></div>`;
+  }
+  function overview() {
+    const rank = Object.keys(priorities);
+    const list = course.topics.slice().sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
+    const next = list.find(t => !state.topics[t.id].done);
+    const done = list.filter(t => state.topics[t.id].done).length;
+    const completed = course.questions.filter(q => state.questions[q.id].grade !== null).length;
+    return pageHeading(course.title, course.overview) +
+      `<div class="layout">
+        <div><h2>优先复习清单</h2>
+          <div class="search-results">${list.map((t,i) => `
+          <a href="${topicLink(t)}" class="result priority-row">
+            <span class="index">${pad(i+1)}</span>
+            <div><div class="topic-meta"><b>${esc(t.title)}</b>${badge(t)}
+              ${state.topics[t.id].done ? '<small>已掌握 ✓</small>' : ''}</div>
+              <small>${esc(t.reason)}</small></div><span class="arrow">↗</span>
+          </a>`).join('')}</div></div>
+        <aside class="side-card">
+          <h3>复习进度</h3><div class="counter"><b>${done}</b> / ${list.length} 个知识点已掌握</div>
+          <div class="progress"><i style="width:${100*done/list.length}%"></i></div>
+          <p class="muted">${chapters().length} 章　·　已评 ${completed} / ${course.questions.length} 题</p>
+          <a class="btn" href="${next ? topicLink(next) : addr('chapter')}">${next ? (done || state.topics[next.id].dates.length ? '继续学习' : '开始学习') : '进入章节自测'} →</a>
+          <div class="section"><h3>复习范围</h3><div class="muted">${esc(course.scope)}</div></div>
+          <a href="${addr('sources')}">查看资料与覆盖情况 ↗</a>
+        </aside>
+      </div>`;
+  }
+
+  function source(s, ref) {
+    let url = '';
+    if (s.kind === 'web' && /^https?:\/\//i.test(s.url)) url = s.url;
+    if (s.kind === 'local' && s.href && !/^(\/|[a-z]+:)|[\\\s]/i.test(s.href)) url = s.href;
+    const page = ref?.location.match(/(?:PDF\s*第?\s*|^第\s*|^p(?:age)?\.?\s*)(\d+)/i);
+    if (page && /\.pdf$/i.test(url)) url += '#page=' + page[1];
+    const label = esc(s.title) + (ref ? ' · ' + esc(ref.location) : '');
+    const meta = [s.edition, s.path, s.accessed && '访问于 ' + s.accessed,
+      s.kind === 'original' && '自编资料', ref?.note].filter(Boolean);
+    return `<div class="reference">
+      ${url ? `<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${label} ↗</a>` : `<strong>${label}</strong>`}
+      <small>${meta.map(esc).join(' · ')}</small></div>`;
+  }
+  const reference = ref => source(lookup(course.sources, ref.source), ref);
+  function related(link) {
+    const c = link.course ? lookup(courses, link.course) : course;
+    if (!c) return `<small>${esc(link.label)}（另见课程 ${esc(link.course)}）</small>`;
+    const dest = lookup(c.topics, link.topic);
+    return `<a href="${topicLink(dest,c)}">${esc(link.label)}<br><b>${c === course ? '' : esc(c.subject) + ' / '}${esc(dest.title)} ↗</b></a>`;
+  }
+  function lesson(t) {
+    const progress = state.topics[t.id];
+    const quiz = course.questions.filter(q => q.topic === t.id && q.stage === 'topic');
+    const next = course.topics[course.topics.indexOf(t)+1];
+    const sections = [['theory','原理与推导'], ['example','例题拆解'], ['errors','容易出错的地方'],
+      ['refs','原始资料'], ...(quiz.length ? [['practice','随堂自测']] : []), ['personal','我的笔记']];
+    return `<div class="layout">
+      <article class="content-card">
+        <div class="topic-meta">${badge(t)}<small>${esc(t.chapter)}</small></div>
+        <h1 class="topic-title">${esc(t.title)}</h1>
+        <div class="lead">${esc(t.intro)}</div>
+        <div class="why"><b>为什么要学</b><br>${esc(t.why)}</div>
+        <details class="section" id="theory" open><summary>原理与推导</summary>
+          <p>${esc(t.explanation)}</p>${t.steps.length ? sequence(t.steps) : ''}</details>
+        <details class="section" id="example" open><summary>例题拆解</summary>
+          <div class="example"><div class="prompt">${esc(t.example.prompt)}</div>
+          ${sequence(t.example.steps)}<b>${esc(t.example.answer)}</b></div></details>
+        <details class="section" id="errors" open><summary>容易出错的地方</summary>
+          <ul class="steps pitfall">${t.pitfalls.map(v => `<li>${esc(v)}</li>`).join('')}</ul></details>
+        <details class="section" id="refs" open><summary>原始资料</summary>${t.refs.map(reference).join('')}</details>
+        ${quiz.length ? `<section class="section" id="practice"><h2>随堂自测 · ${quiz.length}</h2>${quiz.map(question).join('')}</section>` : ''}
+        <section class="section" id="personal"><h2><label for="note">我的笔记</label></h2>
+          <textarea id="note" class="note" placeholder="用自己的话写下关键条件或错因">${esc(progress.note)}</textarea>
+          <div class="finish">${action('done', progress.done ? '已掌握 ✓ · 撤销' : '标为已掌握','')}
+          <a href="${next && next.chapter === t.chapter ? topicLink(next) : addr('chapter/' + t.id)}">
+            ${next && next.chapter === t.chapter ? '下一节 · ' + esc(next.title) : '进入章节自测'} →</a></div></section>
+      </article>
+      <aside class="side-card">
+        <h3>本节目录</h3>
+        ${sections.map(([id,label]) => `<button class="jump text-button" data-jump="${id}">${label}</button>`).join('')}
+        <div class="section"><h3>重点依据</h3><div class="muted">${esc(t.reason)}</div></div>
+        ${t.related.length ? `<div class="section"><h3>关联知识</h3>${t.related.map(related).join('')}</div>` : ''}
+      </aside>
+    </div>`;
+  }
+
+  const letter = i => i < 26 ? String.fromCharCode(65+i) : String(i+1);
+  function answer(q, a) {
+    const short = q.type === 'short';
+    const result = a.grade === null ? '请对照评分要点自评' : a.grade ? '回答正确' : '需巩固 · 已加入错题';
+    return `<div class="answer-box" role="status"><strong>${result}</strong>
+      <details open><summary>参考答案与解析</summary>
+        <b>${short ? esc(q.answer) : q.answer.map(letter).join('、')}</b>
+        <p>${esc(q.explanation)}</p>
+        ${short ? `<div class="rubric">${q.rubric.map((v,i) =>
+          `<label><input type="checkbox" data-check="${i}" ${a.checks.includes(i) ? 'checked' : ''}>${esc(v)}</label>`).join('')}
+          ${action('self', '按勾选要点自评')}</div>` : ''}
+      </details></div>`;
+  }
+  function question(q, i) {
+    const a = state.questions[q.id];
+    const t = lookup(course.topics,q.topic);
+    const controls = q.type === 'short' ?
+      `<textarea class="short-input" aria-label="第 ${i+1} 题作答" placeholder="先写出你的思路，再对照评分要点" ${a.submitted ? 'readonly' : ''}>${esc(a.text)}</textarea>` :
+      `<div class="options">${q.options.map((v,k) => {
+        const picked = a.selected.includes(k);
+        const status = a.submitted && q.answer.includes(k) ? 'correct' :
+          picked ? (a.submitted ? 'wrong' : 'selected') : '';
+        return `<button type="button" class="option ${status}" data-pick="${k}" aria-pressed="${picked}"
+          ${a.submitted ? 'disabled' : ''}>${letter(k)}　${esc(v)}${picked ? '　✓ 已选' : ''}</button>`;
+      }).join('')}</div>`;
+    return `<article class="question" data-question="${q.id}" data-order="${i}">
+      <div class="question-head"><span class="q-no">${pad(i+1)}</span>
+        <div><small>${types[q.type]} · ${origins[q.origin]}</small>
+        <div class="q-prompt">${esc(q.prompt)}</div></div></div>
+      ${q.ref ? reference(q.ref) : ''}${controls}
+      ${a.hint ? `<details class="hints" open><summary>提示 · ${a.hint} / ${q.hints.length}</summary>${sequence(q.hints.slice(0,a.hint))}</details>` : ''}
+      <div class="question-actions">
+        ${a.submitted ? action('retry','重做') : action('submit','提交答案','')}
+        ${!a.submitted && a.hint < q.hints.length ? action('hint',a.hint ? '下一条提示' : '看提示') : ''}
+        ${action('favorite', a.favorite ? '已收藏 · 取消' : '收藏', a.favorite ? 'star saved' : 'star')}
+        <a href="${topicLink(t)}" class="review-link">复习 · ${esc(t.title)} ↗</a>
+      </div>
+      ${a.submitted ? answer(q,a) : ''}</article>`;
+  }
+  function quizAction(card, button) {
+    const q = lookup(course.questions,card.dataset.question);
+    const a = state.questions[q.id];
+    const key = button.dataset.action;
+    const pick = button.dataset.pick;
+    if (pick !== undefined) {
+      const i = Number(pick);
+      if (q.type === 'single') a.selected = [i];
+      else if (a.selected.includes(i)) a.selected = a.selected.filter(v => v !== i);
+      else a.selected.push(i);
+    } else if (key === 'hint') a.hint++;
+    else if (key === 'favorite') a.favorite = !a.favorite;
+    else if (key === 'retry') {
+      Object.assign(a, blankQuestion(), {favorite:a.favorite, wrong:a.wrong});
+    } else if (key === 'submit') {
+      if (!(q.type === 'short' ? a.text.trim() : a.selected.length)) return notify('请先完成作答');
+      a.submitted = true;
+      if (q.type !== 'short') {
+        a.grade = a.selected.length === q.answer.length && q.answer.every(i => a.selected.includes(i));
+        a.wrong = !a.grade;
+      }
+    } else if (key === 'self') {
+      a.grade = a.checks.length === q.rubric.length;
+      a.wrong = !a.grade;
+    } else return;
+    activity(q.topic);
+    nav();
+    const order = Number(card.dataset.order);
+    card.outerHTML = question(q,order);
+    const selector = pick !== undefined ? `[data-pick="${pick}"]` :
+      key === 'submit' ? '[data-action=retry]' : `[data-action="${key}"]`;
+    $(`[data-question="${q.id}"] ${selector}`)?.focus({preventScroll:true});
+    if (section === 'wrong' && a.grade === true) notify('已掌握，下次打开时将从错题移除');
+    if (section === 'saved' && key === 'favorite' && !a.favorite) notify('已取消收藏');
+  }
+
+  function chapterQuiz(selected) {
+    const items = course.questions.filter(q => q.stage === 'chapter');
+    const groups = chapters().map(chapter => {
+      const questions = items.filter(q => lookup(course.topics,q.topic).chapter === chapter);
+      if (!questions.length) return '';
+      return `<section class="content-card chapter" data-chapter="${questions[0].topic}">
+        <h2>${esc(chapter)}</h2>${questions.map(question).join('')}</section>`;
+    });
+    const first = items.find(q => lookup(course.topics,q.topic).chapter === selected?.chapter);
+    if (first) requestAnimationFrame(() => $(`[data-chapter="${first.topic}"]`)?.scrollIntoView());
+    return items.length ? groups.join('') : '<div class="empty">当前课程暂未设置章节题，请先完成随堂自测。</div>';
+  }
+  function notes() {
+    const entries = course.topics.filter(t => state.topics[t.id].dates.length);
+    return entries.map(t => {
+      const data = state.topics[t.id];
+      return `<div class="result"><a href="${topicLink(t)}"><b>${esc(t.title)} ↗</b></a>
+        <small>${data.done ? '已掌握' : '学习中'} · ${data.dates.map(esc).join('、')}</small>
+        <div class="note-text">${esc(data.note)}</div></div>`;
+    }).join('') || '<div class="empty">打开知识点、做题或记录笔记后，这里会显示实际学习日期。</div>';
+  }
+  function sources() {
+    return `<div class="content-card"><h2>资料索引</h2>${course.sources.map(s => source(s)).join('')}
+      <div class="section"><h2>资料覆盖情况</h2>${course.coverage.map(item =>
+        `<div class="coverage-row"><div><b>${esc(item.label)}</b>　<span class="priority normal">${esc(item.status)}</span></div>
+          <small>${esc(item.note)}</small></div>`).join('')}</div></div>`;
+  }
+  function content(id) {
+    if (current) return lesson(current);
+    if (section === 'home') return overview();
+    const heading = pageHeading(screens[section]);
+    if (section === 'chapter') return heading + chapterQuiz(lookup(course.topics,id));
+    if (section === 'quick') return heading + `<div class="content-card quick">${sequence(course.quick)}</div>`;
+    if (section === 'sources') return heading + sources();
+    if (section === 'notes') return heading + `<div class="search-results">${notes()}</div>`;
+    const questions = selectedQuestions(section);
+    return heading + (questions.length ? `<div class="content-card">${questions.map(question).join('')}</div>` :
+      `<div class="empty">${section === 'wrong' ? '暂无待巩固的错题。' : '点击题目下方的“收藏”，即可在这里找到它。'}<br><a href="${addr('chapter')}">进入章节自测 →</a></div>`);
+  }
+
+  const normalized = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const searchIndex = courses.flatMap(c => c.topics.map(t => {
+    const questions = c.questions.filter(q => q.topic === t.id);
+    const fields = [c.subject,c.title,t.chapter,t.title,...t.aliases,t.intro,t.why,t.reason,
+      t.explanation,...t.steps,t.example.prompt,...t.example.steps,t.example.answer,...t.pitfalls,
+      ...t.related.map(link => link.label),...t.refs.flatMap(r => [lookup(c.sources,r.source).title,r.location,r.note])];
+    return {c,t, body:normalized(fields.join(' ')), questions:questions.map(q => ({
+      q, body:normalized([q.prompt,...(q.options || []),...q.hints,q.explanation,...(q.rubric || []),
+        q.type === 'short' ? q.answer : '',q.ref?.location,q.ref?.note].join(' '))}))};
+  }));
+  const handouts = courses.flatMap(c => [
+    ['home', [c.scope,c.overview]],
+    ['quick', c.quick],
+    ['sources', [...c.sources.flatMap(s => [s.title,s.edition,s.path,s.url]),
+      ...c.coverage.flatMap(row => [row.label,row.status,row.note])]]
+  ].map(([path, texts]) => ({c, path, body:normalized(texts.join(' '))})));
+  function search() {
+    const term = normalized($('#search').value);
+    if (!term) return render(false);
+    const results = [];
+    for (const {c,t,body,questions} of searchIndex) {
+      if (body.includes(term) || normalized(memory.get(c.id).topics[t.id].note).includes(term)) {
+        results.push(`<a class="result" href="${topicLink(t,c)}"><b>${esc(t.title)}</b>
+          <small>${esc(c.subject)} · ${esc(t.chapter)} · ${t.aliases.map(esc).join(' / ')}</small></a>`);
+      }
+      for (const row of questions) {
+        if (!row.body.includes(term)) continue;
+        const q = row.q;
+        const target = q.stage === 'chapter' ? 'chapter/' : 'topic/';
+        results.push(`<a class="result" href="${addr(target + t.id + '/' + q.id,c)}">
+          <b>${esc(q.prompt)}</b><small>${esc(c.subject)} · ${esc(t.title)} · ${types[q.type]}</small></a>`);
+      }
+    }
+    for (const {c,path,body} of handouts) {
+      if (body.includes(term)) results.push(
+        '<a class="result" href="' + addr(path,c) + '"><b>' + screens[path] +
+        '</b><small>' + esc(c.title) + '</small></a>');
+    }
+    $('#crumb').textContent = '检索全部课程';
+    $('#app').innerHTML = `<div class="page">${pageHeading('搜索结果 · ' + results.length)}
+      <div class="search-results">${results.join('') || '<div class="empty">换个关键词试试，按 Esc 可退出搜索。</div>'}</div></div>`;
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+  function toggleNav(expanded) {
+    $('.sidebar').classList.toggle('expanded',expanded);
+    $('#toggle-nav').setAttribute('aria-expanded',String(expanded));
+    $('#toggle-nav').textContent = expanded ? '收起' : '目录';
+  }
+  $('#toggle-nav').addEventListener('click', () => toggleNav(!$('.sidebar').classList.contains('expanded')));
+  function render(track = true) {
+    toggleNav(false);
+    const [courseId, page, id, questionId] = location.hash.slice(1).split('/');
+    course = lookup(courses,courseId) || courses[0];
+    state = memory.get(course.id);
+    current = page === 'topic' ? lookup(course.topics,id) : null;
+    section = current ? 'topic' : Object.hasOwn(screens,page) ? page : 'home';
+    if (current && track) activity(current.id);
+    $('#search').value = '';
+    $('#clock').textContent = date();
+    $('#crumb').textContent = course.subject + '　/　' + (current ? current.chapter : screens[section]);
+    nav();
+    $('#app').innerHTML = `<div class="page">${content(id)}</div>`;
+    window.scrollTo({top:0, behavior:'instant'});
+    if (questionId && lookup(course.questions,questionId)) {
+      requestAnimationFrame(() => $(`[data-question="${questionId}"]`)?.scrollIntoView());
+    }
+  }
+  document.addEventListener('input', e => {
+    const input = e.target;
+    if (input.id === 'search') return search();
+    if (input.id === 'note') {
+      state.topics[current.id].note = input.value;
+      activity(current.id);
+    }
+    const card = input.closest('[data-question]');
+    if (!card) return;
+    const q = lookup(course.questions,card.dataset.question);
+    const a = state.questions[q.id];
+    if (input.classList.contains('short-input')) a.text = input.value;
+    else if (input.hasAttribute('data-check')) {
+      a.checks = Array.from(card.querySelectorAll('[data-check]:checked'), el => Number(el.dataset.check));
+    } else return;
+    activity(q.topic);
+  });
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (link?.classList.contains('skip')) {
+      e.preventDefault();
+      $('#content').focus();
+      return;
+    }
+    if (link && link.hash && link.getAttribute('href') === location.hash) {
+      e.preventDefault();
+      render();
+      return;
+    }
+    const button = e.target.closest('button');
+    if (!button) return;
+    const card = button.closest('[data-question]');
+    if (card) return quizAction(card,button);
+    if (button.dataset.jump) {
+      const block = document.getElementById(button.dataset.jump);
+      if (block.tagName === 'DETAILS') block.open = true;
+      block.scrollIntoView();
+    }
+    if (button.dataset.action === 'done') {
+      const p = state.topics[current.id];
+      p.done = !p.done;
+      activity(current.id);
+      button.textContent = p.done ? '已掌握 ✓ · 撤销' : '标为已掌握';
+      nav();
+    }
+    if (button.dataset.action === 'export') exportFile();
+    if (button.dataset.action === 'import') $('#import-file').click();
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('#search').focus();
+      $('#search').select();
+    }
+    if (e.key === 'Escape' && $('#search').value) render(false);
+  });
+  $('#brand-title').textContent = courses.length > 1 ? title : courses[0].subject + '复习';
+  window.addEventListener('hashchange', () => render());
+  render();
+})();
+</script>
+</body>
+</html>
