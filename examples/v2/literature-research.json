@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "id": "literature-research",
+  "title": "阅读实验中的基线差异",
+  "overview": "练习只读两份虚构的检索实验摘要。示例数字均为自编，不代表真实论文结论。",
+  "archetype": "literature-research",
+  "mode": "comparative-synthesis",
+  "sources": [
+    {
+      "id": "case",
+      "kind": "original",
+      "title": "自编课堂材料 · 阅读实验中的基线差异"
+    }
+  ],
+  "graph": [],
+  "units": [
+    {
+      "priority": "core",
+      "id": "evidence",
+      "title": "两组命中率能不能直接比",
+      "why_it_matters": "采购检索方案时，条件不同的数字可能把差异归错原因。",
+      "core_model": "先对齐任务、样本和指标分母，再谈优势。",
+      "pitfalls": [
+        "测试集变化会混淆模型效果。",
+        "一次命中率不代表用户满意度。"
+      ],
+      "refs": [
+        {
+          "source": "case",
+          "location": "模拟摘要甲和乙 · 结果行",
+          "note": "只核对测试集、命中数、总数和 k。"
+        }
+      ],
+      "payload": {
+        "research_question": "哪种检索方法更适合中文 FAQ？",
+        "core_claims": "甲称其方法命中率高于乙。",
+        "methodology": "甲用 50 个短问题测 top 5，乙用 100 个混合问题测 top 3。",
+        "evidence_and_metrics": "| 摘要 | 命中 | 分母 |\n| --- | ---: | ---: |\n| 甲 | 45 | 50 |\n| 乙 | 84 | 100 |",
+        "limitations": "测试集和截断位置都不同。真实用户的提问分布未知。"
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "audit",
+      "unitId": "evidence",
+      "type": "claim_evidence_audit",
+      "prompt": "写出两项百分比和一个有证据支持的结论。",
+      "hint": "区分“在各自设置下测得的比例”和“方法带来的提升”。",
+      "answer": "甲在自己的设置下为 90%，乙为 84%。目前无法把差异归因于检索方法。",
+      "explanation": "样本难度和 k 都可能影响命中比例。",
+      "rubric": [
+        "两个分母均使用正确。",
+        "明确指出比较的混杂条件。"
+      ]
+    },
+    {
+      "id": "compare",
+      "unitId": "evidence",
+      "type": "cross_paper_matrix",
+      "prompt": "为甲、乙补一张可比性表，最后写一行公平复测的建议。",
+      "hint": "逐列写样本、k 和指标。",
+      "answer": "甲用短问题 50 条、k=5。乙用混合问题 100 条、k=3。对相同的独立保留集统一取 k=3，用同一套证据标注计分。",
+      "explanation": "固定条件有助于隔离方法本身的影响。",
+      "rubric": [
+        "两行均写出样本口径。",
+        "明确统一 k。",
+        "复测使用相同保留集与标注。"
+      ]
+    }
+  ]
+}

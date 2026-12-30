@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from course_core import changes, load_course, read_json, require, validate
+from course_core import changes, for_reading, load_course, read_json, require, validate
 
 _LOC = re.compile(r"(?:^|[\s·，,])(?:第\s*)?(\d+)(?:\s*[-–—至~]\s*(\d+))?\s*(页|张|段|行|章)")
 _KINDS = {"页": ("page", "slide"), "张": ("slide",), "段": ("paragraph",), "行": ("line",), "章": ("chapter",)}
@@ -20,6 +20,7 @@ def material(root, source):
 
 
 def verify_sources(c, root=None, extracted=None):
+    c = for_reading(c)
     warnings = []
     local = {s["id"]: s for s in c["sources"] if s["kind"] == "local"}
     if root:
@@ -60,7 +61,8 @@ def verify_sources(c, root=None, extracted=None):
             file = files[file["duplicate_of"]]
         if file["status"] != "ok":
             warnings.append(f"{path} 提取状态 {file['status']}，需人工核对")
-        loc = ref["location"]
+        loc = re.sub(r"\bL(\d+)(?:[-–]L?(\d+))?", lambda m:
+                     "第" + m[1] + ("-" + m[2] if m[2] else "") + "行", ref["location"])
         found = False
         for start, end, unit in _LOC.findall(loc):
             first, last = int(start), int(end or start)
@@ -93,6 +95,7 @@ def main():
     for warning in warnings:
         print("提醒 ·", warning)
     require(not (args.strict and warnings), "严格模式下仍有待核对项")
+    c = for_reading(c)
     print(f"{c['title']} · {len(c['topics'])} 个知识点 · {len(c['questions'])} 道练习 · 结构校验通过")
 
 

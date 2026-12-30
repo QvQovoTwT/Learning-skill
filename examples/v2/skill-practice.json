@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "id": "skill-practice",
+  "title": "把模糊请求改成可执行的交接",
+  "overview": "在短对话里明确任务、责任人和完成时间。",
+  "archetype": "skill-practice",
+  "mode": "milestone-driven",
+  "sources": [
+    {
+      "id": "case",
+      "kind": "original",
+      "title": "自编课堂材料 · 把模糊请求改成可执行的交接"
+    }
+  ],
+  "graph": [],
+  "units": [
+    {
+      "priority": "core",
+      "id": "handoff",
+      "title": "交接前只问一个关键问题",
+      "why_it_matters": "当目标读者不明确，两个同事可能交出完全不同的报告。",
+      "core_model": "把对方的模糊期待转换成一个可以回答的选择。",
+      "pitfalls": [
+        "把自己的假设说成对方的要求。"
+      ],
+      "refs": [
+        {
+          "source": "case",
+          "location": "模拟对话 · 原请求",
+          "note": "读完原请求先写自己的第一句话。"
+        }
+      ],
+      "payload": {
+        "context_triggers": "经理说“帮忙整理一下本月反馈，明天要用”。",
+        "principle": "先确认读者，再承诺下一步可验证的动作。",
+        "good_vs_bad_cases": [
+          "信息不足的回复“好的，我来看看。”",
+          "更具体的回复“给客服排查还是给管理层汇报？我今晚六点发一版大纲供确认。”"
+        ],
+        "action_checklist": [
+          "提一个能改变交付内容的问题。",
+          "明确下一步、责任人和检查时间。"
+        ]
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "reply",
+      "unitId": "handoff",
+      "type": "scenario_simulation",
+      "prompt": "同事说“客户说系统不好用，你跟一下”。写两句即时回复。",
+      "hint": "选最能缩小问题范围的一项条件。",
+      "answer": "“客户在哪个操作步骤卡住了？我拿到步骤后今天四点前给你一份复现记录。”",
+      "explanation": "先定位问题，再承诺能完成的核查动作，不提前承诺修复。",
+      "rubric": [
+        "问题可以直接回答。",
+        "明确谁做什么及何时反馈。",
+        "不承诺尚未验证的结论。"
+      ]
+    },
+    {
+      "id": "action",
+      "unitId": "handoff",
+      "type": "real_world_mission",
+      "prompt": "挑一个已有请求，去掉私人信息后重写回复。若没有真实请求，注明采用模拟场景。",
+      "hint": "将含糊时间词换成明确期限。",
+      "answer": "记录原句、重写内容和下一步。可用“我周五午前发一页草案”代替“尽快整理”。",
+      "explanation": "实际协作中的后续反馈能帮助检查约定是否清楚。",
+      "rubric": [
+        "标清模拟或实际场景。",
+        "列出具体变化。",
+        "避免出现私人信息。"
+      ]
+    }
+  ]
+}

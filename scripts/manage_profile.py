@@ -7,7 +7,7 @@ import os
 from datetime import date
 from pathlib import Path
 
-from course_core import ROOT, load_course, norm, read_json, require, write_json
+from course_core import ROOT, for_reading, load_course, norm, read_json, require, write_json
 
 
 def location():
@@ -59,7 +59,9 @@ def update_preferences(p, updates):
         if key == "format":
             require(val in ("auto", "web", "pdf"), "格式须为 auto/web/pdf")
         if key == "mode":
-            require(val in ("system", "quick", "exam"), "模式须为 system/quick/exam")
+            from course_core import schema
+            modes = schema("v2.schema.json")["properties"]["mode"]["enum"]
+            require(val in ["system", "quick", "exam", *modes], "未知课程模式")
     p["preferences"].update(updates)
 
 
@@ -75,6 +77,7 @@ def related(p, keywords):
 
 
 def register(p, c, path, *, output=None, deadline=None, status=None):
+    c = for_reading(c)
     if deadline:
         date.fromisoformat(deadline)
     existing = p["courses"].get(c["id"], {})

@@ -49,7 +49,7 @@ def norm(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=8)
 def schema(name):
     return read_json(ROOT / "schemas" / name)
 
@@ -57,21 +57,38 @@ def schema(name):
 def check(value, rule, name):
     """The small set of JSON Schema keywords used by the shipped schemas."""
     if "$ref" in rule:
-        return check(value, schema(rule["$ref"]), name)
+        document, _, fragment = rule["$ref"].partition("#")
+        target = schema(document)
+        for component in fragment.split("/")[1:]:
+            target = target[component]
+        return check(value, target, name)
+    if "const" in rule:
+        require(type(value) is type(rule["const"]) and value == rule["const"], f"{name} 版本不支持")
+        return
     if "enum" in rule:
         require(value in rule["enum"], f"{name} 选项应为 {rule['enum']}")
         return
     if "oneOf" in rule:
-        return check(value, rule["oneOf"][int(isinstance(value, list))], name)
+        matches = 0
+        for branch in rule["oneOf"]:
+            try:
+                check(value, branch, name)
+                matches += 1
+            except ValueError:
+                pass
+        require(matches == 1, f"{name} 类型或内容无效")
+        return
     kind = rule["type"]
-    expected = {"array": list, "object": dict, "string": str, "integer": int}[kind]
+    expected = {"array": list, "object": dict, "string": str, "integer": int, "boolean": bool}[kind]
     require(type(value) is expected, f"{name} 需要 {kind}")
     if kind == "object":
-        for key in rule["required"]:
+        require(len(value) >= rule.get("minProperties", 0), f"{name} 不能是空对象")
+        for key in rule.get("required", []):
             require(key in value, f"{name} 缺少 {key}")
         for key, item in value.items():
-            require(key in rule["properties"], f"{name} 未知字段 {key}")
-            check(item, rule["properties"][key], f"{name}.{key}")
+            prop = rule.get("properties", {}).get(key, rule.get("additionalProperties"))
+            require(prop, f"{name} 未知字段 {key}")
+            check(item, prop, f"{name}.{key}")
     elif kind == "array":
         require(len(value) >= rule.get("minItems", 0), f"{name} 条目不足")
         for index, item in enumerate(value):
@@ -81,7 +98,7 @@ def check(value, rule, name):
     elif kind == "string":
         require(value.strip() and "\0" not in value and re.search(rule.get("pattern", "."), value),
                 f"{name} 文本为空或格式错误")
-    else:
+    elif kind == "integer":
         require(value >= rule["minimum"], f"{name} 数值越界")
 
 
@@ -116,8 +133,24 @@ def validate_url(src):
     date.fromisoformat(src["accessed"])
 
 
+def for_reading(c):
+    """Keep the saved course intact, adapt only the reader-facing copy."""
+    if c.get("schemaVersion") == 2:
+        from learning_pack import reader_view
+        return reader_view(c)
+    return c
+
+
 def validate(c):
+    require(isinstance(c, dict), "课程必须是 JSON 对象")
+    if "schemaVersion" in c:
+        from learning_pack import validate_pack
+        return validate_pack(c)
     check(c, schema("course.schema.json"), "course")
+    return validate_reader(c)
+
+
+def validate_reader(c):
     topics = indexed(c["topics"], "知识点")
     sources = indexed(c["sources"], "来源")
     indexed(c["questions"], "题目")
@@ -163,6 +196,8 @@ def validate(c):
                     f"{key} 正确选项应为从零起的下标数组")
             require((len(q["answer"]) == 1) == (q["type"] == "single"), f"{key} 答案数与题型不符")
             require(len(set(map(norm, options))) == len(options), f"{key} 重复选项")
+    if c.get("archetype"):
+        return []
     warnings = []
     for key, topic in topics.items():
         if topic["priority"] == "core":
@@ -183,6 +218,7 @@ def load_course(path):
 
 
 def verify_bundle(courses):
+    courses = [for_reading(c) for c in courses]
     by_course = indexed(courses, "课程")
     known = {key: indexed(c["topics"], "知识点") for key, c in by_course.items()}
     for c in courses:
@@ -194,6 +230,7 @@ def verify_bundle(courses):
 
 
 def changes(previous, current):
+    previous, current = for_reading(previous), for_reading(current)
     require(previous["id"] == current["id"], "更新时请保留原课程 ID")
     report = {}
     for field in ("topics", "questions", "sources"):
@@ -206,6 +243,7 @@ def changes(previous, current):
         }
         if field == "questions":
             for k in after.keys() & before.keys():
-                require(all(before[k].get(f) == after[k].get(f) for f in ("type","options","answer","topic","prompt")),
+                require(all(before[k].get(f) == after[k].get(f) for f in ("type","options","answer","topic","prompt"))
+                        and before[k].get("kind", before[k]["type"]) == after[k].get("kind", after[k]["type"]),
                         f"题目 {k} 已改题干、归属或答案，请分配新 ID 以免错配答题记录")
     return report

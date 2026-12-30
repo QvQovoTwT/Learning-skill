@@ -5,23 +5,30 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from html import escape
+from itertools import groupby
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
-from course_core import load_course
+from contextvars import ContextVar
+from course_core import for_reading, load_course
+from learning_pack import MODES as V2_MODES
+from study_markup import CSS, render_map
+
+MARKUP = ContextVar("markup", default={})
 
 STYLE_FILE = Path(__file__).resolve().parents[1] / "assets" / "pdf-template" / "print.css"
 PRIORITY = {"core": "核心掌握", "normal": "建议掌握", "extra": "按需了解"}
 MODES = {"system": "系统复习", "exam": "考试复习", "quick": "考前速记"}
+MODES.update(V2_MODES)
 ORIGINS = {"original": "自编题", "excerpt": "原题节选", "adapted": "改编题"}
 TYPES = {"single": "单选题", "multiple": "多选题", "short": "简答题"}
 
 
 def plain(text):
-    return "<br>".join(escape(line) for line in text.splitlines())
+    return MARKUP.get().get(text) or "<br>".join(escape(line) for line in text.splitlines())
 
 
 def listing(items, tag="ol"):
@@ -39,7 +46,7 @@ def source_entry(src):
     if src.get("accessed"):
         fields.append("访问 " + src["accessed"])
     line = " · ".join(plain(x) for x in fields if x)
-    if src["kind"] == "web" and src["url"].startswith(("http://", "https://")):
+    if src["kind"] == "web" and src.get("url", "").startswith(("http://", "https://")):
         url = escape(src["url"])
         line += f'<br><a href="{url}">{url}</a>'
     return f'<li id="src-{src["id"]}">{line}</li>'
@@ -63,11 +70,13 @@ def render_question(q, number, sources, topics):
               if q.get("rubric") else "")
     citation = f'<p class="small">出处　{reference(q["ref"], sources)}</p>' if "ref" in q else ""
     topic = topics[q["topic"]]
+    label = q.get("label", TYPES[q["type"]])
+    task_file = f'<p>练习文件　{escape(q["file"])}</p>' if "file" in q else ""
     return f"""
     <article class="question" id="q-{q['id']}">
-      <div class="kicker">练习 {number:02d}　{TYPES[q['type']]} · {ORIGINS[q['origin']]}
+      <div class="kicker">练习 {number:02d}　{escape(label)} · {ORIGINS[q['origin']]}
         <a class="back" href="#t-{topic['id']}">复习 {plain(topic['title'])}</a></div>
-      <p class="prompt">{plain(q['prompt'])}</p>{choices}
+      <p class="prompt">{plain(q['prompt'])}</p>{task_file}{choices}
       <p class="small"><b>提示</b> {hints}　<a href="#a-{q['id']}">核对答案</a></p>
       <div class="answer" id="a-{q['id']}"><p><a class="return" href="#q-{q['id']}">回看题干</a><b>参考答案</b> {answer}</p>
         <p><b>解析</b> {plain(q['explanation'])}</p>{rubric}</div>{citation}
@@ -90,6 +99,15 @@ def render_topic(t, number, course_id, sources, topics):
     refs = "<br>".join(reference(r, sources) for r in t["refs"])
     steps = '<h4>解题思路</h4>' + listing(t["steps"]) if t["steps"] else ""
     example = t["example"]
+    if "blocks" in t:
+        body = "".join(f'<h4>{escape(b["label"])}</h4><div>{plain(b["text"])}</div>'
+                       for b in t["blocks"])
+        for path, snippet in t["starterFiles"].items():
+            body += f'<h4>{escape(path)}</h4><pre class="study-code">{escape(snippet)}</pre>'
+    else:
+        body = f"""<p>{plain(t['explanation'])}</p>{steps}
+            <div class="example"><h4>典型例题</h4><p>{plain(example['prompt'])}</p>
+            {listing(example['steps'])}<p><b>结论</b> {plain(example['answer'])}</p></div>"""
     return f"""
     <section class="topic" id="t-{t['id']}">
       <div class="kicker">知识点 {number:02d}　{PRIORITY[t['priority']]}
@@ -98,16 +116,22 @@ def render_topic(t, number, course_id, sources, topics):
       {f'<p class="small">{aliases}</p>' if aliases else ''}
       <p class="intro">{plain(t['intro'])}</p>
       <p><b>用在哪里</b> {plain(t['why'])}</p>
-      <p>{plain(t['explanation'])}</p>{steps}
-      <div class="example"><h4>典型例题</h4><p>{plain(example['prompt'])}</p>
-        {listing(example['steps'])}<p><b>结论</b> {plain(example['answer'])}</p></div>
+      {body}
       <div class="pitfalls"><h4>易错点</h4>{listing(t['pitfalls'], 'ul')}</div>
       {links}<p class="small"><b>资料定位</b> {refs}</p>
     </section>"""
 
 
 def build_html(course, layout="a4", compact=False):
-    """Lay out validated plain text in print order. This markup is never shipped."""
+    data = for_reading(course)
+    token = MARKUP.set(render_map(data))
+    try:
+        return _build_html(data, layout, compact)
+    finally:
+        MARKUP.reset(token)
+
+
+def _build_html(course, layout, compact):
     sources = {s["id"]: s for s in course["sources"]}
     topics = {t["id"]: t for t in course["topics"]}
     chapters, exercises, tests = defaultdict(list), defaultdict(list), defaultdict(list)
@@ -122,7 +146,11 @@ def build_html(course, layout="a4", compact=False):
     title = plain(course["title"])
     toc, content = [], []
     topic_no = question_no = 0
-    for index, (chapter, group) in enumerate(chapters.items(), 1):
+    # In native v2 a prerequisite can cross a chapter boundary and return.
+    # Preserve its authored order, keeping chapter tests at their last appearance.
+    runs = ([(ch, list(items)) for ch, items in groupby(topics.values(), key=lambda t: t["chapter"])]
+            if "archetype" in course else list(chapters.items()))
+    for index, (chapter, group) in enumerate(runs, 1):
         toc.append(f'<p class="chapter-label"><a href="#ch-{index}">{plain(chapter)}</a></p>')
         content.append(f'<h2 class="chapter" id="ch-{index}">{plain(chapter)}</h2>')
         if len(group) > 1:
@@ -137,7 +165,7 @@ def build_html(course, layout="a4", compact=False):
             for q in exercises[t["id"]]:
                 question_no += 1
                 content.append(render_question(q, question_no, sources, topics))
-        if tests[chapter]:
+        if tests[chapter] and group[-1] is chapters[chapter][-1]:
             toc.append(f'<a class="test-link" href="#test-{index}">章节自测 · {len(tests[chapter])} 题</a>')
             content.append(f'<h3 class="test" id="test-{index}">章节自测 · {plain(chapter)}</h3>')
             for q in tests[chapter]:
@@ -146,7 +174,7 @@ def build_html(course, layout="a4", compact=False):
 
     rows = "".join(f'<tr><td>{plain(row["label"])}</td><td>{plain(row["status"])}</td>'
                    f'<td>{plain(row["note"])}</td></tr>' for row in course["coverage"])
-    style = STYLE_FILE.read_text(encoding="utf-8")
+    style = STYLE_FILE.read_text(encoding="utf-8") + CSS
     page = "mobile" if layout == "mobile" else "a4"
     return f"""<!doctype html>
     <html lang="zh-CN"><head><meta charset="utf-8">

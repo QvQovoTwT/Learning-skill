@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "id": "engineering-project",
+  "title": "库存阈值检查器",
+  "overview": "把仓库的补货规则写成一个可测试的小函数，并说明库存刚好等于阈值时的行为。",
+  "archetype": "engineering-project",
+  "mode": "milestone-driven",
+  "sources": [
+    {
+      "id": "case",
+      "kind": "original",
+      "title": "自编课堂材料 · 库存阈值检查器"
+    }
+  ],
+  "graph": [],
+  "units": [
+    {
+      "priority": "core",
+      "id": "stock",
+      "title": "为店员筛出待补货商品",
+      "why_it_matters": "把库存等于阈值的商品误报为缺货，系统就会多下一张订单。",
+      "core_model": "每个输入行保留一次分类机会。用 `<` 比较库存与阈值，输出顺序和输入一致。",
+      "pitfalls": [
+        "写成 `<=` 会多报临界值。",
+        "用字典合并同名商品会丢掉不同门店的条目。"
+      ],
+      "refs": [
+        {
+          "source": "case",
+          "location": "库存表 · 三条测试记录",
+          "note": "读完最后一行就停，先预测哪些店要补货。"
+        }
+      ],
+      "skip": "先不接真实库存系统。",
+      "payload": {
+        "architecture_flow": "```text\n库存行 → 对照阈值 → 待补货的门店列表\n```",
+        "env_deps": "Python 3.10+，只用标准库。",
+        "minimal_runnable": "| 门店 | 库存 |\n| --- | ---: |\n| 西 | 2 |\n| 北 | 3 |\n| 东 | 1 |\n\n打开 stock.py，在函数内的 TODO 下方、占位异常之前加一行。保留前面的四个空格。保存后在同目录运行 `python stock.py`。\n\n```python\n    print(rows[0], threshold)  # [0] 取首条记录，逗号让 print 同时显示这条记录和阈值\n```\n\n第一次能看到 `('西', 2) 3`，随后出现 NotImplementedError 是预留的练习位置。只把下标换成 1，先预测临界值该不该补货。删掉观察语句，避免空列表时索引越界。最后用自己的代码替换异常，重新运行，两个断言都通过时不会输出错误。",
+        "fault_injection": "把北店库存改为 2，再试一次。",
+        "starterFiles": {
+          "stock.py": "# 目标：在保持原顺序的前提下筛出低于 threshold 的店名。\ndef restock(rows, threshold):\n    # TODO 逐行比较，先预测等于阈值时的结果。\n    raise NotImplementedError\n\nif __name__ == \"__main__\":  # 仅在直接运行这个文件时检查\n    assert restock([(\"西\", 2), (\"北\", 3), (\"东\", 1)], 3) == [\"西\", \"东\"]  # 临界值\n    assert restock([], 3) == []  # 空输入\n"
+        }
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "build",
+      "unitId": "stock",
+      "type": "code_task",
+      "prompt": "补齐 stock.py 中的函数。阈值为 3，分别说明三家店是否入选。",
+      "file": "stock.py",
+      "hint": "先在纸上做三次比较。",
+      "answer": "```python\nreturn [shop for shop, n in rows if n < threshold]  # 逐行解包，只收录不足的门店\n```",
+      "explanation": "西店与东店不足，北店临界值不入选。列表推导保留遍历顺序。",
+      "rubric": [
+        "门店输出顺序为西、东。",
+        "空输入给出空列表。",
+        "能解释严格小于的业务条件。"
+      ]
+    },
+    {
+      "id": "trace",
+      "unitId": "stock",
+      "type": "debug_diagnosis",
+      "prompt": "北店也出现在补货列表里。先给出一个只有一条记录的复现用例，再指出优先检查的语句。",
+      "hint": "缩小输入，只留等于阈值的一条。",
+      "answer": "用北店库存 3、阈值 3 重现，优先检查 `<` 是否被写成 `<=`。",
+      "explanation": "只有相等时两种比较的结果才不同。",
+      "rubric": [
+        "只保留临界记录。",
+        "说明预期为空。",
+        "指出可能的比较符问题。"
+      ]
+    }
+  ],
+  "review": {
+    "projectId": "stock-list",
+    "specVersion": "1.0",
+    "units": [
+      "stock"
+    ],
+    "criteria": [
+      {
+        "id": "boundary",
+        "required": true,
+        "criterion": "排除等于阈值的门店，保留其余不足库存者的顺序。",
+        "evidence": "引用比较语句及用例或对应输出。",
+        "pass": "阈值 3 时输出西、东。",
+        "fail": "输出含北店、漏店或次序颠倒。"
+      },
+      {
+        "id": "empty",
+        "required": true,
+        "criterion": "空输入仍返回列表。",
+        "evidence": "引用空输入分支或空集合测试。",
+        "pass": "返回空列表。",
+        "fail": "抛出异常或返回 None。"
+      }
+    ],
+    "cases": [
+      {
+        "id": "three",
+        "input": "西 2，北 3，东 1，阈值 3",
+        "action": "调用 restock",
+        "expected": "西、东",
+        "equivalent": "显式循环和列表推导均可。"
+      },
+      {
+        "id": "none",
+        "input": "空列表，阈值 3",
+        "action": "调用 restock",
+        "expected": "空列表",
+        "equivalent": "可直接返回或由循环自然生成空结果。"
+      }
+    ]
+  }
+}

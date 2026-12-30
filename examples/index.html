@@ -107,6 +107,8 @@ a:hover,.text-button:hover { color:var(--deep); text-decoration:underline; text-
 .search input:focus-visible { outline:none }
 .course-switcher:empty { display:none }
 .side-foot { grid-template-columns:1fr 1fr }
+.side-foot label { display:flex; gap:5px; align-items:center; font-size:12px; color:var(--muted) }
+.side-foot label input { margin:0; accent-color:var(--teal) }
 .side-foot span { grid-column:1/-1 }
 .side-foot .warning { color:var(--rose) }
 .nav-topic b { white-space:nowrap }
@@ -169,6 +171,17 @@ a:hover,.text-button:hover { color:var(--deep); text-decoration:underline; text-
 html { scroll-behavior:auto }
 .toast { transition:none }
 }
+
+.study-code{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;padding:1em;background:#f4f6f7;
+  border-radius:5px;color:#213949;font-family:Consolas,monospace;font-size:.92em;line-height:1.55}
+.study-code .keyword{color:#713098;font-weight:600}.study-code .number{color:#985314}
+.study-code .comment{color:#526a5b}.study-code .string{color:#055f83}
+.study-inline{background:#edf1f1;color:#254658;padding:0 .2em;font-family:Consolas,monospace}
+.study-table{display:table;width:100%;border-collapse:collapse;white-space:normal;margin:.6em 0}
+.study-table>span{display:table-row}.study-table>span:first-child{background:#edf1f1;font-weight:bold}
+.study-table>span>span{display:table-cell;padding:.35em;border:1px solid #dfe4ea;overflow-wrap:anywhere}
+.katex math{font-family:"Cambria Math",math;font-size:1.05em}.katex math[display=block]{margin:.6em 0}
+@media print{.study-code{font-size:.84em}.study-table>span{break-inside:avoid}.katex{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -179,7 +192,10 @@ html { scroll-behavior:auto }
       <label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索知识点、别名或题目" autocomplete="off"></label>
       <div id="course-switcher" class="course-switcher" aria-label="切换课程"></div>
       <nav id="topic-nav" class="topic-nav"></nav>
-      <div class="side-foot"><button class="text-button" data-action="export">导出复习进度</button><button class="text-button" data-action="import">导入复习进度</button><input id="import-file" type="file" accept="application/json" hidden><span id="save-state">仅保存在本机</span></div>
+      <div class="side-foot">
+        <button class="text-button" data-action="feedback">导出本课诊断日志</button>
+        <label><input type="checkbox" id="feedback-notes"> 附带个人笔记</label>
+        <button class="text-button" data-action="export">导出复习进度</button><button class="text-button" data-action="import">导入复习进度</button><input id="import-file" type="file" accept="application/json" hidden><span id="save-state">仅保存在本机</span></div>
     </aside>
     <main id="content" tabindex="-1">
       <header class="topbar"><span id="crumb">课程复习</span><span id="clock"></span></header>
@@ -187,11 +203,13 @@ html { scroll-behavior:auto }
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script id="course-data" type="application/json">{"title":"概率论复习手册","courses":[{"id":"probability","title":"概率论复习手册","subject":"概率论","mode":"system","scope":"条件概率、独立性、全概率与贝叶斯公式","overview":"一列晚点的车，能告诉你今天下雨的可能性吗？从数清分母开始，沿着同一组通勤记录，学会从原因推结果，再从结果反推原因。","sources":[{"id":"notes","kind":"original","title":"通勤记录与概率推断 · 自编教学案例","edition":"教学示例 1.0"}],"topics":[{"id":"conditional","chapter":"01　条件与关系","title":"条件概率","aliases":["分母","已知","乘法公式","条件概率的定义"],"priority":"core","reason":"后续三个主题都需要正确选择分母。","intro":"已知一件事发生后，只在符合这个条件的样本中重新计算比例。","why":"下雨天出门需要多留几分钟吗？所有通勤日的晚点率无法直接回答这个问题。","explanation":"记 R 为下雨，D 为列车晚点。已知 R 时，分母缩小到所有雨天，分子是既下雨又晚点的日子。只要 P(R) \u003e 0，就有 P(D | R) = P(D ∩ R) / P(R)。这里用一组等可能抽取的记录来表示概率。","steps":["先读竖线右边，确定已知事件。","找到同时满足两个事件的交集。","除以条件事件的概率。反过来相乘可得 P(D ∩ R) = P(R) × P(D | R)。"],"example":{"prompt":"从 100 天里随机抽一天。20 天有雨，其中 8 天晚点。晴天另有 12 天晚点。已知下雨，晚点的概率是多少？","steps":["雨天共有 20 天，只有这 20 天进入分母。","8 天同时满足下雨、晚点，因此计算 8 / 20。"],"answer":"40%。若不限定雨天，晚点率才是 (8 + 12) / 100 = 20%。"},"pitfalls":["用 100 作分母求得 8%，表示下雨且晚点的联合概率。","P(R) = 0 时，不能使用这条比值公式。"],"related":[{"topic":"independent","label":"下一步 · 判断条件是否有影响"},{"topic":"bayes","label":"易混 · 反向条件"}],"refs":[{"source":"notes","location":"01　条件与关系 · 条件概率","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"independent","chapter":"01　条件与关系","title":"独立与互斥","aliases":["独立性","互不相容","不相交"],"priority":"normal","reason":"判断能否直接相乘，避免把两类事件关系混淆。","intro":"互斥意味着不能同时出现。独立意味着知道一件事发生后，另一件事的概率保持不变。","why":"分析故障率时，如果两条线路共用供电系统，直接把各自故障率相乘可能大幅低估同时故障的风险。","explanation":"独立的判据是 P(A ∩ B) = P(A) × P(B)，即使其中一个事件概率为零也可用。互斥要求 A ∩ B 为空集。对于正概率的互斥事件，交集概率是 0，乘积大于 0，因此不独立。","steps":["分别求两个边际概率。","用实际交集概率与边际概率乘积比较。","判断互斥时另看能否同时发生。"],"example":{"prompt":"仍用通勤样本。20 天有雨，20 天晚点，8 天两者同时发生。下雨与晚点独立吗？","steps":["P(R) × P(D) = 0.2 × 0.2 = 0.04。","实际 P(R ∩ D) = 0.08，与 0.04 不同。"],"answer":"不独立，也不互斥。样本中的关联本身不能证明因果。"},"pitfalls":["只有独立或能推出独立时，才可把交集概率写成两个边际概率的乘积。"],"related":[{"topic":"conditional","label":"前置 · 条件概率"},{"topic":"total","label":"辨析 · 互斥分组"}],"refs":[{"source":"notes","location":"01　条件与关系 · 独立与互斥","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"total","chapter":"02　从原因到结果","title":"全概率公式","aliases":["加权平均","划分","概率树"],"priority":"core","reason":"同时解决混合人群的总体概率和贝叶斯公式的分母。","intro":"把能产生同一结果的所有路径分开计算，再加起来。","why":"不同车次乘客人数不同。直接平均各车次的迟到比例，会把小车次的影响放大。","explanation":"如果 B₁ 到 Bₙ 互斥、覆盖全部情况且概率为正，就有 P(A) = Σ P(Bᵢ) × P(A | Bᵢ)。每一项都是某一组中发生 A 的联合概率。","steps":["列出不重叠、不遗漏的原因分组。","分别用组所占比例乘以组内发生率。","把各路径相加，检查结果是否落在各组发生率的最小值与最大值之间。"],"example":{"prompt":"雨天占 20%，雨天晚点率 40%，非雨天晚点率 15%。随机抽一天，晚点概率是多少？","steps":["雨天且晚点的概率为 0.2 × 0.4 = 0.08。","非雨天且晚点的概率为 0.8 × 0.15 = 0.12。","两条路径互斥，可以直接相加。"],"answer":"P(D) = 0.08 + 0.12 = 0.20，即 20%。"},"pitfalls":["不能简单取 (40% + 15%) / 2。两组的权重分别是 20% 和 80%。"],"related":[{"topic":"conditional","label":"前置 · 乘法公式"},{"topic":"bayes","label":"应用 · 计算分母"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 全概率公式","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"bayes","chapter":"02　从原因到结果","title":"贝叶斯公式","aliases":["条件反转","后验","先验","Bayes"],"priority":"core","reason":"适合解决观察结果后反推原因的问题，常与全概率一起使用。","intro":"观察到结果后，比较每条原因路径对这个结果贡献了多少。","why":"收到异常提醒时，你关心的是“已经提醒的事件里有多少真的异常”。单看系统发现异常的能力还不够。","explanation":"P(B | A) = P(B) × P(A | B) / P(A)，分母必须大于零。P(B) 是看到证据前的先验，P(A | B) 描述该原因下出现证据的可能性。证据出现后更新得到 P(B | A)。","steps":["先写清正在反推哪个原因。","用乘法公式求该原因且出现证据的联合概率。","用全概率公式计算证据出现的总概率，再求比值。"],"example":{"prompt":"一条新线路上，雨天占 25%，雨天晚点率 60%，其余天气晚点率 20%。列车已晚点，今天下雨的概率是多少？","steps":["雨天且晚点的概率为 0.25 × 0.60 = 0.15。","总晚点率为 0.15 + 0.75 × 0.20 = 0.30。","在晚点的日子里，雨天所占比例为 0.15 / 0.30。"],"answer":"50%。这与已知雨天时的晚点概率 60% 不同。"},"pitfalls":["看到 P(A | B) 时先确认问题要的条件方向。","遗漏其他原因导致的晚点，会把后验误算成 100%。"],"related":[{"topic":"total","label":"前置 · 全概率"},{"topic":"conditional","label":"对照 · 正向条件"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 贝叶斯公式","note":"本节数据为自编示例，用来说明计算条件。"}]}],"questions":[{"id":"rain-denominator","topic":"conditional","stage":"topic","type":"single","origin":"original","prompt":"从 60 天的记录中随机抽一天，其中 15 天下雨，雨天中有 6 天晚点。已知是雨天，晚点的概率为多少？","options":["10%","25%","40%","60%"],"answer":[2],"hints":["只看雨天。"],"explanation":"分母是 15，分子是 6，所以 6 / 15 = 40%。10% 对应两个事件同时发生。"},{"id":"joint","topic":"conditional","stage":"topic","type":"short","origin":"original","prompt":"P(A) = 0.6，P(B | A) = 0.25。求 P(A ∩ B)，并写出使用的关系式。","answer":"P(A ∩ B) = P(A) × P(B | A) = 0.15。","hints":["把条件概率定义中的分母乘回去。"],"explanation":"先限定 A，再考虑 A 中有多少满足 B，计算不需要额外假设独立。","rubric":["写出联合概率的乘法公式","算出 0.15 且没有假设独立"]},{"id":"event-pair","topic":"independent","stage":"topic","type":"multiple","origin":"original","prompt":"掷一枚均匀六面骰子一次，A 表示偶数，B 表示大于 4。下列哪些陈述成立？","options":["P(A ∩ B) = 1/6","A 与 B 互斥","A 与 B 独立","P(A | B) = 1/2"],"answer":[0,2,3],"hints":["把大于 4 的结果列成集合。"],"explanation":"交集只有 6。两事件概率乘积等于 (1/2) × (1/3) = 1/6。交集非空，所以不互斥。"},{"id":"relation-check","topic":"independent","stage":"chapter","type":"short","origin":"original","prompt":"一本书从两个互斥且都有借阅记录的分区中随机选出。A、B 分别表示来自这两个区。能否同时认定 A、B 独立？为什么？","answer":"不能。交集概率为零，但两个边际概率的乘积为正。","hints":["写出两个不同的判据。"],"explanation":"知道来自 A 区后，来自 B 区的概率从正数变为 0。","rubric":["指出交集为空","比较交集概率与边际乘积"]},{"id":"weighted","topic":"total","stage":"topic","type":"single","origin":"original","prompt":"甲线承担 70% 运量，晚点率 10%；乙线承担其余运量，晚点率 20%。随机选择一名乘客，其乘坐线路晚点的概率是多少？","options":["13%","15%","17%","30%"],"answer":[0],"hints":["按乘客比例加权。"],"explanation":"0.7 × 0.1 + 0.3 × 0.2 = 0.13。直接平均的 15% 对应两条线路等权。"},{"id":"partition","topic":"total","stage":"topic","type":"multiple","origin":"original","prompt":"按“下雨”和“刮风”划分通勤日来套用全概率公式，可能有哪些问题？","options":["会遗漏无雨无风日","会重复统计风雨交加日","任何天气都被恰好计入一次","两组必须一样大"],"answer":[0,1],"hints":["检查互斥性和完备性。"],"explanation":"雨与风可以同时发生，也可能都不发生。可改用下雨和不下雨两组。"},{"id":"prior","topic":"bayes","stage":"topic","type":"single","origin":"original","prompt":"100 件产品中有 4 件次品，检查找出了全部 4 件，并误报了 6 件合格品。随机挑一件被标记的产品，它是次品的概率是多少？","options":["4%","40%","60%","100%"],"answer":[1],"hints":["被标记的一共有几件？"],"explanation":"全部标记中有 4 件真次品和 6 件误报，因此答案为 4 / 10。"},{"id":"inverse","topic":"bayes","stage":"topic","type":"short","origin":"original","prompt":"已知 P(A | B) = 0.9，能否断定 P(B | A) 也等于 0.9？请陈述理由。","answer":"不能。还需要考虑 P(B) 与 P(A) 的比值。","hints":["写出两个条件概率的共同分子。"],"explanation":"两个条件概率的分子都是联合概率，分母分别为 P(B) 与 P(A)。没有两者相等的条件，不能直接交换。","rubric":["指出条件方向不同","说明还需两个边际概率或其比值"]},{"id":"factory","topic":"bayes","stage":"chapter","type":"short","origin":"original","prompt":"两台机器产量占比为 60% 和 40%，次品率分别为 2% 和 3%。求总体次品率，再求随机抽到的次品来自第二台的概率。","answer":"总体次品率为 2.4%，次品来自第二台的概率为 50%。","hints":["先算两台机器各自贡献的次品占比。"],"explanation":"第一台贡献 0.6 × 0.02 = 0.012，第二台贡献 0.4 × 0.03 = 0.012。合计 0.024。第二台占所有次品的 0.012 / 0.024 = 0.5。","rubric":["两条路径各为 0.012","求出总体次品率 0.024","用第二条路径除以总体次品率"]}],"quick":["看见“已知”先圈定样本空间。P(A | B) = P(A ∩ B) / P(B)，要求 P(B) \u003e 0。","独立看乘积，互斥看交集。两个正概率事件若互斥，就一定不独立。","按原因分组，分组要互斥且覆盖全部情况。各组占比乘组内发生率，再求和。","反推原因时，把目标路径的概率除以所有能产生该结果的路径概率。","最后检查：每个概率在 0 与 1 之间。所有互斥且完备的后验之和应为 1。"],"coverage":[{"label":"01　条件与关系 · 条件概率","status":"重点讲解","note":"后续三个主题都需要正确选择分母。"},{"label":"01　条件与关系 · 独立与互斥","status":"重点讲解","note":"判断能否直接相乘，避免把两类事件关系混淆。"},{"label":"02　从原因到结果 · 全概率公式","status":"重点讲解","note":"同时解决混合人群的总体概率和贝叶斯公式的分母。"},{"label":"02　从原因到结果 · 贝叶斯公式","status":"重点讲解","note":"适合解决观察结果后反推原因的问题，常与全概率一起使用。"}]}]}</script>
+  <script id="course-data" type="application/json">{"title":"概率论复习手册","courses":[{"id":"probability","title":"概率论复习手册","subject":"概率论","mode":"system","scope":"条件概率、独立性、全概率与贝叶斯公式","overview":"一列晚点的车，能告诉你今天下雨的可能性吗？从数清分母开始，沿着同一组通勤记录，学会从原因推结果，再从结果反推原因。","sources":[{"id":"notes","kind":"original","title":"通勤记录与概率推断 · 自编教学案例","edition":"教学示例 1.0"}],"topics":[{"id":"conditional","chapter":"01　条件与关系","title":"条件概率","aliases":["分母","已知","乘法公式","条件概率的定义"],"priority":"core","reason":"后续三个主题都需要正确选择分母。","intro":"已知一件事发生后，只在符合这个条件的样本中重新计算比例。","why":"下雨天出门需要多留几分钟吗？所有通勤日的晚点率无法直接回答这个问题。","explanation":"记 R 为下雨，D 为列车晚点。已知 R 时，分母缩小到所有雨天，分子是既下雨又晚点的日子。只要 P(R) \u003e 0，就有 P(D | R) = P(D ∩ R) / P(R)。这里用一组等可能抽取的记录来表示概率。","steps":["先读竖线右边，确定已知事件。","找到同时满足两个事件的交集。","除以条件事件的概率。反过来相乘可得 P(D ∩ R) = P(R) × P(D | R)。"],"example":{"prompt":"从 100 天里随机抽一天。20 天有雨，其中 8 天晚点。晴天另有 12 天晚点。已知下雨，晚点的概率是多少？","steps":["雨天共有 20 天，只有这 20 天进入分母。","8 天同时满足下雨、晚点，因此计算 8 / 20。"],"answer":"40%。若不限定雨天，晚点率才是 (8 + 12) / 100 = 20%。"},"pitfalls":["用 100 作分母求得 8%，表示下雨且晚点的联合概率。","P(R) = 0 时，不能使用这条比值公式。"],"related":[{"topic":"independent","label":"下一步 · 判断条件是否有影响"},{"topic":"bayes","label":"易混 · 反向条件"}],"refs":[{"source":"notes","location":"01　条件与关系 · 条件概率","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"independent","chapter":"01　条件与关系","title":"独立与互斥","aliases":["独立性","互不相容","不相交"],"priority":"normal","reason":"判断能否直接相乘，避免把两类事件关系混淆。","intro":"互斥意味着不能同时出现。独立意味着知道一件事发生后，另一件事的概率保持不变。","why":"分析故障率时，如果两条线路共用供电系统，直接把各自故障率相乘可能大幅低估同时故障的风险。","explanation":"独立的判据是 P(A ∩ B) = P(A) × P(B)，即使其中一个事件概率为零也可用。互斥要求 A ∩ B 为空集。对于正概率的互斥事件，交集概率是 0，乘积大于 0，因此不独立。","steps":["分别求两个边际概率。","用实际交集概率与边际概率乘积比较。","判断互斥时另看能否同时发生。"],"example":{"prompt":"仍用通勤样本。20 天有雨，20 天晚点，8 天两者同时发生。下雨与晚点独立吗？","steps":["P(R) × P(D) = 0.2 × 0.2 = 0.04。","实际 P(R ∩ D) = 0.08，与 0.04 不同。"],"answer":"不独立，也不互斥。样本中的关联本身不能证明因果。"},"pitfalls":["只有独立或能推出独立时，才可把交集概率写成两个边际概率的乘积。"],"related":[{"topic":"conditional","label":"前置 · 条件概率"},{"topic":"total","label":"辨析 · 互斥分组"}],"refs":[{"source":"notes","location":"01　条件与关系 · 独立与互斥","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"total","chapter":"02　从原因到结果","title":"全概率公式","aliases":["加权平均","划分","概率树"],"priority":"core","reason":"同时解决混合人群的总体概率和贝叶斯公式的分母。","intro":"把能产生同一结果的所有路径分开计算，再加起来。","why":"不同车次乘客人数不同。直接平均各车次的迟到比例，会把小车次的影响放大。","explanation":"如果 B₁ 到 Bₙ 互斥、覆盖全部情况且概率为正，就有 P(A) = Σ P(Bᵢ) × P(A | Bᵢ)。每一项都是某一组中发生 A 的联合概率。","steps":["列出不重叠、不遗漏的原因分组。","分别用组所占比例乘以组内发生率。","把各路径相加，检查结果是否落在各组发生率的最小值与最大值之间。"],"example":{"prompt":"雨天占 20%，雨天晚点率 40%，非雨天晚点率 15%。随机抽一天，晚点概率是多少？","steps":["雨天且晚点的概率为 0.2 × 0.4 = 0.08。","非雨天且晚点的概率为 0.8 × 0.15 = 0.12。","两条路径互斥，可以直接相加。"],"answer":"P(D) = 0.08 + 0.12 = 0.20，即 20%。"},"pitfalls":["不能简单取 (40% + 15%) / 2。两组的权重分别是 20% 和 80%。"],"related":[{"topic":"conditional","label":"前置 · 乘法公式"},{"topic":"bayes","label":"应用 · 计算分母"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 全概率公式","note":"本节数据为自编示例，用来说明计算条件。"}]},{"id":"bayes","chapter":"02　从原因到结果","title":"贝叶斯公式","aliases":["条件反转","后验","先验","Bayes"],"priority":"core","reason":"适合解决观察结果后反推原因的问题，常与全概率一起使用。","intro":"观察到结果后，比较每条原因路径对这个结果贡献了多少。","why":"收到异常提醒时，你关心的是“已经提醒的事件里有多少真的异常”。单看系统发现异常的能力还不够。","explanation":"P(B | A) = P(B) × P(A | B) / P(A)，分母必须大于零。P(B) 是看到证据前的先验，P(A | B) 描述该原因下出现证据的可能性。证据出现后更新得到 P(B | A)。","steps":["先写清正在反推哪个原因。","用乘法公式求该原因且出现证据的联合概率。","用全概率公式计算证据出现的总概率，再求比值。"],"example":{"prompt":"一条新线路上，雨天占 25%，雨天晚点率 60%，其余天气晚点率 20%。列车已晚点，今天下雨的概率是多少？","steps":["雨天且晚点的概率为 0.25 × 0.60 = 0.15。","总晚点率为 0.15 + 0.75 × 0.20 = 0.30。","在晚点的日子里，雨天所占比例为 0.15 / 0.30。"],"answer":"50%。这与已知雨天时的晚点概率 60% 不同。"},"pitfalls":["看到 P(A | B) 时先确认问题要的条件方向。","遗漏其他原因导致的晚点，会把后验误算成 100%。"],"related":[{"topic":"total","label":"前置 · 全概率"},{"topic":"conditional","label":"对照 · 正向条件"}],"refs":[{"source":"notes","location":"02　从原因到结果 · 贝叶斯公式","note":"本节数据为自编示例，用来说明计算条件。"}]}],"questions":[{"id":"rain-denominator","topic":"conditional","stage":"topic","type":"single","origin":"original","prompt":"从 60 天的记录中随机抽一天，其中 15 天下雨，雨天中有 6 天晚点。已知是雨天，晚点的概率为多少？","options":["10%","25%","40%","60%"],"answer":[2],"hints":["只看雨天。"],"explanation":"分母是 15，分子是 6，所以 6 / 15 = 40%。10% 对应两个事件同时发生。"},{"id":"joint","topic":"conditional","stage":"topic","type":"short","origin":"original","prompt":"P(A) = 0.6，P(B | A) = 0.25。求 P(A ∩ B)，并写出使用的关系式。","answer":"P(A ∩ B) = P(A) × P(B | A) = 0.15。","hints":["把条件概率定义中的分母乘回去。"],"explanation":"先限定 A，再考虑 A 中有多少满足 B，计算不需要额外假设独立。","rubric":["写出联合概率的乘法公式","算出 0.15 且没有假设独立"]},{"id":"event-pair","topic":"independent","stage":"topic","type":"multiple","origin":"original","prompt":"掷一枚均匀六面骰子一次，A 表示偶数，B 表示大于 4。下列哪些陈述成立？","options":["P(A ∩ B) = 1/6","A 与 B 互斥","A 与 B 独立","P(A | B) = 1/2"],"answer":[0,2,3],"hints":["把大于 4 的结果列成集合。"],"explanation":"交集只有 6。两事件概率乘积等于 (1/2) × (1/3) = 1/6。交集非空，所以不互斥。"},{"id":"relation-check","topic":"independent","stage":"chapter","type":"short","origin":"original","prompt":"一本书从两个互斥且都有借阅记录的分区中随机选出。A、B 分别表示来自这两个区。能否同时认定 A、B 独立？为什么？","answer":"不能。交集概率为零，但两个边际概率的乘积为正。","hints":["写出两个不同的判据。"],"explanation":"知道来自 A 区后，来自 B 区的概率从正数变为 0。","rubric":["指出交集为空","比较交集概率与边际乘积"]},{"id":"weighted","topic":"total","stage":"topic","type":"single","origin":"original","prompt":"甲线承担 70% 运量，晚点率 10%；乙线承担其余运量，晚点率 20%。随机选择一名乘客，其乘坐线路晚点的概率是多少？","options":["13%","15%","17%","30%"],"answer":[0],"hints":["按乘客比例加权。"],"explanation":"0.7 × 0.1 + 0.3 × 0.2 = 0.13。直接平均的 15% 对应两条线路等权。"},{"id":"partition","topic":"total","stage":"topic","type":"multiple","origin":"original","prompt":"按“下雨”和“刮风”划分通勤日来套用全概率公式，可能有哪些问题？","options":["会遗漏无雨无风日","会重复统计风雨交加日","任何天气都被恰好计入一次","两组必须一样大"],"answer":[0,1],"hints":["检查互斥性和完备性。"],"explanation":"雨与风可以同时发生，也可能都不发生。可改用下雨和不下雨两组。"},{"id":"prior","topic":"bayes","stage":"topic","type":"single","origin":"original","prompt":"100 件产品中有 4 件次品，检查找出了全部 4 件，并误报了 6 件合格品。随机挑一件被标记的产品，它是次品的概率是多少？","options":["4%","40%","60%","100%"],"answer":[1],"hints":["被标记的一共有几件？"],"explanation":"全部标记中有 4 件真次品和 6 件误报，因此答案为 4 / 10。"},{"id":"inverse","topic":"bayes","stage":"topic","type":"short","origin":"original","prompt":"已知 P(A | B) = 0.9，能否断定 P(B | A) 也等于 0.9？请陈述理由。","answer":"不能。还需要考虑 P(B) 与 P(A) 的比值。","hints":["写出两个条件概率的共同分子。"],"explanation":"两个条件概率的分子都是联合概率，分母分别为 P(B) 与 P(A)。没有两者相等的条件，不能直接交换。","rubric":["指出条件方向不同","说明还需两个边际概率或其比值"]},{"id":"factory","topic":"bayes","stage":"chapter","type":"short","origin":"original","prompt":"两台机器产量占比为 60% 和 40%，次品率分别为 2% 和 3%。求总体次品率，再求随机抽到的次品来自第二台的概率。","answer":"总体次品率为 2.4%，次品来自第二台的概率为 50%。","hints":["先算两台机器各自贡献的次品占比。"],"explanation":"第一台贡献 0.6 × 0.02 = 0.012，第二台贡献 0.4 × 0.03 = 0.012。合计 0.024。第二台占所有次品的 0.012 / 0.024 = 0.5。","rubric":["两条路径各为 0.012","求出总体次品率 0.024","用第二条路径除以总体次品率"]}],"quick":["看见“已知”先圈定样本空间。P(A | B) = P(A ∩ B) / P(B)，要求 P(B) \u003e 0。","独立看乘积，互斥看交集。两个正概率事件若互斥，就一定不独立。","按原因分组，分组要互斥且覆盖全部情况。各组占比乘组内发生率，再求和。","反推原因时，把目标路径的概率除以所有能产生该结果的路径概率。","最后检查：每个概率在 0 与 1 之间。所有互斥且完备的后验之和应为 1。"],"coverage":[{"label":"01　条件与关系 · 条件概率","status":"重点讲解","note":"后续三个主题都需要正确选择分母。"},{"label":"01　条件与关系 · 独立与互斥","status":"重点讲解","note":"判断能否直接相乘，避免把两类事件关系混淆。"},{"label":"02　从原因到结果 · 全概率公式","status":"重点讲解","note":"同时解决混合人群的总体概率和贝叶斯公式的分母。"},{"label":"02　从原因到结果 · 贝叶斯公式","status":"重点讲解","note":"适合解决观察结果后反推原因的问题，常与全概率一起使用。"}]}],"markup":{"P(A | B) = 1/2":"P(A | B) = 1/2","P(A ∩ B) = P(A) × P(B | A) = 0.15。":"P(A ∩ B) = P(A) × P(B | A) = 0.15。","P(A) = 0.6，P(B | A) = 0.25。求 P(A ∩ B)，并写出使用的关系式。":"P(A) = 0.6，P(B | A) = 0.25。求 P(A ∩ B)，并写出使用的关系式。","P(B | A) = P(B) × P(A | B) / P(A)，分母必须大于零。P(B) 是看到证据前的先验，P(A | B) 描述该原因下出现证据的可能性。证据出现后更新得到 P(B | A)。":"P(B | A) = P(B) × P(A | B) / P(A)，分母必须大于零。P(B) 是看到证据前的先验，P(A | B) 描述该原因下出现证据的可能性。证据出现后更新得到 P(B | A)。","如果 B₁ 到 Bₙ 互斥、覆盖全部情况且概率为正，就有 P(A) = Σ P(Bᵢ) × P(A | Bᵢ)。每一项都是某一组中发生 A 的联合概率。":"如果 B₁ 到 Bₙ 互斥、覆盖全部情况且概率为正，就有 P(A) = Σ P(Bᵢ) × P(A | Bᵢ)。每一项都是某一组中发生 A 的联合概率。","已知 P(A | B) = 0.9，能否断定 P(B | A) 也等于 0.9？请陈述理由。":"已知 P(A | B) = 0.9，能否断定 P(B | A) 也等于 0.9？请陈述理由。","看到 P(A | B) 时先确认问题要的条件方向。":"看到 P(A | B) 时先确认问题要的条件方向。","看见“已知”先圈定样本空间。P(A | B) = P(A ∩ B) / P(B)，要求 P(B) \u003e 0。":"看见“已知”先圈定样本空间。P(A | B) = P(A ∩ B) / P(B)，要求 P(B) \u0026gt; 0。","记 R 为下雨，D 为列车晚点。已知 R 时，分母缩小到所有雨天，分子是既下雨又晚点的日子。只要 P(R) \u003e 0，就有 P(D | R) = P(D ∩ R) / P(R)。这里用一组等可能抽取的记录来表示概率。":"记 R 为下雨，D 为列车晚点。已知 R 时，分母缩小到所有雨天，分子是既下雨又晚点的日子。只要 P(R) \u0026gt; 0，就有 P(D | R) = P(D ∩ R) / P(R)。这里用一组等可能抽取的记录来表示概率。","除以条件事件的概率。反过来相乘可得 P(D ∩ R) = P(R) × P(D | R)。":"除以条件事件的概率。反过来相乘可得 P(D ∩ R) = P(R) × P(D | R)。"}}</script>
   <script>(() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const {title, courses} = JSON.parse($('#course-data').textContent);
+  const {title, courses, markup = {}} = JSON.parse($('#course-data').textContent);
+  // Only compiled course text may use this map. All personal input goes through esc.
+  const prose = value => Object.hasOwn(markup, value) ? markup[value] : esc(value).replace(/\n/g, '<br>');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
   const pad = n => String(n).padStart(2, '0');
@@ -200,7 +218,9 @@ html { scroll-behavior:auto }
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   };
   const priorities = {core:'核心掌握', normal:'建议掌握', extra:'按需了解'};
-  const modes = {system:'系统复习', exam:'考前复习', quick:'快速复习'};
+  const modes = {system:'系统复习', exam:'考前复习', quick:'快速复习',
+    systematic:'系统学习', diagnostic:'诊断补弱', sprint:'考前速记',
+    'milestone-driven':'项目推进', 'comparative-synthesis':'对比综合'};
   const origins = {original:'自编题', excerpt:'原题节选', adapted:'改编题'};
   const types = {single:'单选', multiple:'多选', short:'简答'};
   const screens = {home:'复习首页', chapter:'章节自测', wrong:'错题回顾', saved:'收藏题目',
@@ -227,7 +247,20 @@ html { scroll-behavior:auto }
     v.every(i => Number.isInteger(i) && i >= 0 && i < n);
   function restore(c, input = {topics:{}, questions:{}}) {
     ensure(record(input) && record(input.topics) && record(input.questions));
-    const result = {topics:Object.create(null), questions:Object.create(null)};
+    const result = {topics:Object.create(null), questions:Object.create(null), attempts:[]};
+    if (input.attempts) {
+      ensure(Array.isArray(input.attempts));
+      for (const log of input.attempts) {
+        ensure(record(log) && typeof log.id === 'string' && typeof log.unitId === 'string' &&
+          typeof log.challengeId === 'string' && Number.isSafeInteger(log.at) &&
+          (log.elapsedMs === null || Number.isSafeInteger(log.elapsedMs)) &&
+          [null,true,false].includes(log.correct) && [null,1,2,3].includes(log.level) && Array.isArray(log.errorTags) &&
+          log.errorTags.every(t => typeof t === 'string'));
+        result.attempts.push({id:log.id, courseId:c.id, unitId:log.unitId, challengeId:log.challengeId,
+          at:log.at, elapsedMs:log.elapsedMs, hintUsed:log.hintUsed === true, answerViewed:log.answerViewed === true,
+          correct:log.correct, level:log.level, errorTags:log.errorTags});
+      }
+    }
     for (const t of c.topics) {
       const item = Object.hasOwn(input.topics, t.id) ? input.topics[t.id] : blankTopic();
       ensure(record(item) && typeof item.note === 'string' && typeof item.done === 'boolean' &&
@@ -243,6 +276,7 @@ html { scroll-behavior:auto }
         indices(a.selected, q.options?.length || 0) && (q.type !== 'single' || a.selected.length <= 1));
       const saved = blankQuestion();
       for (const k of Object.keys(saved)) saved[k] = a[k];
+      if (typeof a.attemptId === 'string') saved.attemptId = a.attemptId;
       saved.hint = Math.min(a.hint, q.hints.length);
       ensure(Array.isArray(a.checks) && a.checks.every(i => Number.isInteger(i) && i >= 0));
       saved.checks = [...new Set(a.checks)].filter(i => i < (q.rubric?.length || 0));
@@ -277,13 +311,37 @@ html { scroll-behavior:auto }
     $('#clock').textContent = date();
     persist(course);
   }
-  function exportFile() {
-    const data = {version:1, courses:Object.fromEntries(memory)};
+  function download(name, body, type='application/json') {
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'}));
-    link.download = `learning-skill-${date()}.json`;
+    link.href = URL.createObjectURL(new Blob([body], {type}));
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+  function exportFile() {
+    download(`learning-skill-${date()}.json`, JSON.stringify({version:1, courses:Object.fromEntries(memory)}));
+  }
+  function exportFeedback() {
+    const includeNotes = $('#feedback-notes').checked;
+    const attempts = state.attempts.map(row => ({...row,
+      favorite:!!state.questions[row.challengeId]?.favorite,
+      ...(includeNotes ? {note:state.topics[row.unitId]?.note || ''} : {})}));
+    const favorites = course.questions.filter(q => state.questions[q.id].favorite).map(q => q.id);
+    download('feedback-log.json', JSON.stringify({schemaVersion:2,courseId:course.id,attempts,favorites},null,2));
+    $('#feedback-notes').checked = false;
+  }
+  const timers = new Map();
+  function begin(q) {
+    if (!timers.has(q)) timers.set(q, performance.now());
+  }
+  function logAttempt(q, a) {
+    const started = timers.get(q);
+    timers.delete(q);
+    a.attemptId = crypto.randomUUID?.() || Date.now()+'-'+Math.random();
+    state.attempts.push({id:a.attemptId,courseId:course.id,unitId:q.topic,challengeId:q.id,
+      at:Date.now(),elapsedMs:started===undefined ? null : Math.round(performance.now()-started),
+      hintUsed:a.hint>0,answerViewed:false,correct:a.grade,errorTags:[],
+      level:a.grade===null ? null : !a.grade ? 1 : a.hint ? 2 : 3});
   }
   $('#import-file').addEventListener('change', async e => {
     const file = e.target.files[0];
@@ -299,8 +357,10 @@ html { scroll-behavior:auto }
         const previous = memory.get(c.id);
         const item = data.courses[c.id];
         ensure(record(item) && record(item.topics) && record(item.questions));
+        ensure(!item.attempts || Array.isArray(item.attempts));
         const merged = {topics:{...previous.topics,...item.topics},
-                        questions:{...previous.questions,...item.questions}};
+                        questions:{...previous.questions,...item.questions},
+                        attempts:[...new Map([...previous.attempts,...(item.attempts || [])].map(x=>[x.id,x])).values()]};
         return [c, restore(c, merged)];
       });
       if (!confirm('将用导入的记录覆盖同名条目。涉及课程为 ' + matched.map(c => c.title).join('、') + '。继续吗？')) return;
@@ -316,8 +376,9 @@ html { scroll-behavior:auto }
   const addr = (path, c = course) => '#' + c.id + '/' + path;
   const topicLink = (t, c = course) => addr('topic/' + t.id, c);
   const badge = t => `<span class="priority ${t.priority}">${priorities[t.priority]}</span>`;
-  const sequence = texts => `<ol class="steps">${texts.map(v => `<li>${esc(v)}</li>`).join('')}</ol>`;
+  const sequence = texts => `<ol class="steps">${texts.map(v => `<li>${prose(v)}</li>`).join('')}</ol>`;
   const chapters = () => [...new Set(course.topics.map(t => t.chapter))];
+  const hasTests = () => !course.archetype || course.questions.some(q => q.stage === 'chapter');
   const selectedQuestions = name => course.questions.filter(q =>
     name === 'wrong' ? state.questions[q.id].wrong : state.questions[q.id].favorite);
   const action = (key, text, style='secondary') =>
@@ -328,12 +389,16 @@ html { scroll-behavior:auto }
       return `<a class="nav-topic${active ? ' active' : ''}" href="${addr(path)}" ${active ? 'aria-current="page"' : ''}>${esc(text)}<b>${esc(meta)}</b></a>`;
     };
     $('#course-switcher').innerHTML = courses.length < 2 ? '' : courses.map(c =>
-      `<a href="${addr('home', c)}" class="${c === course ? 'active' : ''}">${esc(c.subject)}</a>`).join('');
-    $('#topic-nav').innerHTML = Object.entries(screens).map(([id, label]) => navLink(id, label,
-      ['wrong','saved'].includes(id) ? selectedQuestions(id).length : '')).join('') +
-      chapters().map(chapter => `<div class="nav-chapter">${esc(chapter)}</div>` +
-        course.topics.filter(t => t.chapter === chapter).map(t => navLink('topic/' + t.id, t.title,
-          state.topics[t.id].done ? '✓' : t.priority === 'core' ? '核心' : '')).join('')).join('');
+      `<a href="${addr('home', c)}" class="${c === course ? 'active' : ''}">${esc(courses.some(other => other!==c && other.subject===c.subject) ? c.title : c.subject)}</a>`).join('');
+    const ordered = course.archetype ? course.topics :
+      chapters().flatMap(ch => course.topics.filter(t => t.chapter === ch));
+    $('#topic-nav').innerHTML = Object.entries(screens)
+      .filter(([id]) => id !== 'chapter' || hasTests())
+      .map(([id, label]) => navLink(id, label,
+        ['wrong','saved'].includes(id) ? selectedQuestions(id).length : '')).join('') +
+      ordered.map((t,i) => (t.chapter === ordered[i-1]?.chapter ? '' :
+        `<div class="nav-chapter">${esc(t.chapter)}</div>`) + navLink('topic/' + t.id, t.title,
+          state.topics[t.id].done ? '✓' : t.priority === 'core' ? '核心' : '')).join('');
   }
   function pageHeading(name, lead = '') {
     return `<div class="hero"><div><div class="eyebrow">${esc(course.subject)}　/　${modes[course.mode]}</div>
@@ -341,7 +406,7 @@ html { scroll-behavior:auto }
   }
   function overview() {
     const rank = Object.keys(priorities);
-    const list = course.topics.slice().sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
+    const list = course.archetype ? course.topics : course.topics.slice().sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
     const next = list.find(t => !state.topics[t.id].done);
     const done = list.filter(t => state.topics[t.id].done).length;
     const completed = course.questions.filter(q => state.questions[q.id].grade !== null).length;
@@ -359,7 +424,7 @@ html { scroll-behavior:auto }
           <h3>复习进度</h3><div class="counter"><b>${done}</b> / ${list.length} 个知识点已掌握</div>
           <div class="progress"><i style="width:${100*done/list.length}%"></i></div>
           <p class="muted">${chapters().length} 章　·　已评 ${completed} / ${course.questions.length} 题</p>
-          <a class="btn" href="${next ? topicLink(next) : addr('chapter')}">${next ? (done || state.topics[next.id].dates.length ? '继续学习' : '开始学习') : '进入章节自测'} →</a>
+          <a class="btn" href="${next ? topicLink(next) : addr(hasTests() ? 'chapter' : 'quick')}">${next ? (done || state.topics[next.id].dates.length ? '继续学习' : '开始学习') : hasTests() ? '进入章节自测' : '复习要点'} →</a>
           <div class="section"><h3>复习范围</h3><div class="muted">${esc(course.scope)}</div></div>
           <a href="${addr('sources')}">查看资料与覆盖情况 ↗</a>
         </aside>
@@ -372,6 +437,8 @@ html { scroll-behavior:auto }
     if (s.kind === 'local' && s.href && !/^(\/|[a-z]+:)|[\\\s]/i.test(s.href)) url = s.href;
     const page = ref?.location.match(/(?:PDF\s*第?\s*|^第\s*|^p(?:age)?\.?\s*)(\d+)/i);
     if (page && /\.pdf$/i.test(url)) url += '#page=' + page[1];
+    const line = ref?.location.match(/(?:^L|第\s*)(\d+)(?:\s*[-–—]\s*L?\d+)?\s*(?:行|$)/);
+    if (line && /\.(py|rs|js|ts|c|cpp|h|java|go|sql)$/i.test(url)) url += '#L' + line[1];
     const label = esc(s.title) + (ref ? ' · ' + esc(ref.location) : '');
     const meta = [s.edition, s.path, s.accessed && '访问于 ' + s.accessed,
       s.kind === 'original' && '自编资料', ref?.note].filter(Boolean);
@@ -390,33 +457,41 @@ html { scroll-behavior:auto }
     const progress = state.topics[t.id];
     const quiz = course.questions.filter(q => q.topic === t.id && q.stage === 'topic');
     const next = course.topics[course.topics.indexOf(t)+1];
-    const sections = [['theory','原理与推导'], ['example','例题拆解'], ['errors','容易出错的地方'],
+    const emptyEnd = !next && !hasTests();
+    const sections = [...(t.blocks ? [['theory','要点与实践']] : [['theory','原理与推导'], ['example','例题拆解']]), ['errors','容易出错的地方'],
       ['refs','原始资料'], ...(quiz.length ? [['practice','随堂自测']] : []), ['personal','我的笔记']];
+    const teaching = t.blocks ? `<section id="theory">${t.blocks.map(b=>`
+        <details class="section" open><summary>${esc(b.label)}</summary>
+        <div>${prose(b.text)}</div></details>`).join('')}
+        ${Object.entries(t.starterFiles).map(([name,body],i)=>`<details class="section">
+        <summary>练习文件 · ${esc(name)}</summary><pre class="study-code">${esc(body)}</pre>
+        <button class="btn secondary" data-starter="${i}">下载练习文件</button></details>`).join('')}</section>` :
+        `<details class="section" id="theory" open><summary>原理与推导</summary>
+          <p>${prose(t.explanation)}</p>${t.steps.length ? sequence(t.steps) : ''}</details>
+        <details class="section" id="example" open><summary>例题拆解</summary>
+          <div class="example"><div class="prompt">${prose(t.example.prompt)}</div>
+          ${sequence(t.example.steps)}<b>${prose(t.example.answer)}</b></div></details>`;
     return `<div class="layout">
       <article class="content-card">
         <div class="topic-meta">${badge(t)}<small>${esc(t.chapter)}</small></div>
         <h1 class="topic-title">${esc(t.title)}</h1>
-        <div class="lead">${esc(t.intro)}</div>
-        <div class="why"><b>为什么要学</b><br>${esc(t.why)}</div>
-        <details class="section" id="theory" open><summary>原理与推导</summary>
-          <p>${esc(t.explanation)}</p>${t.steps.length ? sequence(t.steps) : ''}</details>
-        <details class="section" id="example" open><summary>例题拆解</summary>
-          <div class="example"><div class="prompt">${esc(t.example.prompt)}</div>
-          ${sequence(t.example.steps)}<b>${esc(t.example.answer)}</b></div></details>
+        <div class="lead">${prose(t.intro)}</div>
+        <div class="why"><b>为什么要学</b><br>${prose(t.why)}</div>
+        ${teaching}
         <details class="section" id="errors" open><summary>容易出错的地方</summary>
-          <ul class="steps pitfall">${t.pitfalls.map(v => `<li>${esc(v)}</li>`).join('')}</ul></details>
+          <ul class="steps pitfall">${t.pitfalls.map(v => `<li>${prose(v)}</li>`).join('')}</ul></details>
         <details class="section" id="refs" open><summary>原始资料</summary>${t.refs.map(reference).join('')}</details>
         ${quiz.length ? `<section class="section" id="practice"><h2>随堂自测 · ${quiz.length}</h2>${quiz.map(question).join('')}</section>` : ''}
         <section class="section" id="personal"><h2><label for="note">我的笔记</label></h2>
           <textarea id="note" class="note" placeholder="用自己的话写下关键条件或错因">${esc(progress.note)}</textarea>
           <div class="finish">${action('done', progress.done ? '已掌握 ✓ · 撤销' : '标为已掌握','')}
-          <a href="${next && next.chapter === t.chapter ? topicLink(next) : addr('chapter/' + t.id)}">
-            ${next && next.chapter === t.chapter ? '下一节 · ' + esc(next.title) : '进入章节自测'} →</a></div></section>
+          <a href="${emptyEnd ? addr('quick') : next && (course.archetype || next.chapter === t.chapter) ? topicLink(next) : addr('chapter/' + t.id)}">
+            ${emptyEnd ? '复习要点' : next && (course.archetype || next.chapter === t.chapter) ? '下一节 · ' + esc(next.title) : '进入章节自测'} →</a></div></section>
       </article>
       <aside class="side-card">
         <h3>本节目录</h3>
         ${sections.map(([id,label]) => `<button class="jump text-button" data-jump="${id}">${label}</button>`).join('')}
-        <div class="section"><h3>重点依据</h3><div class="muted">${esc(t.reason)}</div></div>
+        ${t.reason !== t.why ? `<div class="section"><h3>重点依据</h3><div class="muted">${esc(t.reason)}</div></div>` : ''}
         ${t.related.length ? `<div class="section"><h3>关联知识</h3>${t.related.map(related).join('')}</div>` : ''}
       </aside>
     </div>`;
@@ -425,14 +500,18 @@ html { scroll-behavior:auto }
   const letter = i => i < 26 ? String.fromCharCode(65+i) : String(i+1);
   function answer(q, a) {
     const short = q.type === 'short';
+    const attempt = state.attempts.find(row => row.id === a.attemptId && row.challengeId === q.id);
+    const tags = ['概念混淆','边界遗漏','计算失误','语法或接口','证据不足','其他'];
     const result = a.grade === null ? '请对照评分要点自评' : a.grade ? '回答正确' : '需巩固 · 已加入错题';
     return `<div class="answer-box" role="status"><strong>${result}</strong>
       <details open><summary>参考答案与解析</summary>
-        <b>${short ? esc(q.answer) : q.answer.map(letter).join('、')}</b>
-        <p>${esc(q.explanation)}</p>
+        <b>${short ? prose(q.answer) : q.answer.map(letter).join('、')}</b>
+        <p>${prose(q.explanation)}</p>
         ${short ? `<div class="rubric">${q.rubric.map((v,i) =>
-          `<label><input type="checkbox" data-check="${i}" ${a.checks.includes(i) ? 'checked' : ''}>${esc(v)}</label>`).join('')}
+          `<label><input type="checkbox" data-check="${i}" ${a.checks.includes(i) ? 'checked' : ''}>${prose(v)}</label>`).join('')}
           ${action('self', '按勾选要点自评')}</div>` : ''}
+        ${attempt ? `<div class="rubric">本次错因（选填）${tags.map(tag=>`<label>
+          <input type="checkbox" data-error="${tag}" ${attempt.errorTags.includes(tag)?'checked':''}>${tag}</label>`).join('')}</div>` : ''}
       </details></div>`;
   }
   function question(q, i) {
@@ -445,12 +524,12 @@ html { scroll-behavior:auto }
         const status = a.submitted && q.answer.includes(k) ? 'correct' :
           picked ? (a.submitted ? 'wrong' : 'selected') : '';
         return `<button type="button" class="option ${status}" data-pick="${k}" aria-pressed="${picked}"
-          ${a.submitted ? 'disabled' : ''}>${letter(k)}　${esc(v)}${picked ? '　✓ 已选' : ''}</button>`;
+          ${a.submitted ? 'disabled' : ''}>${letter(k)}　${prose(v)}${picked ? '　✓ 已选' : ''}</button>`;
       }).join('')}</div>`;
     return `<article class="question" data-question="${q.id}" data-order="${i}">
       <div class="question-head"><span class="q-no">${pad(i+1)}</span>
-        <div><small>${types[q.type]} · ${origins[q.origin]}</small>
-        <div class="q-prompt">${esc(q.prompt)}</div></div></div>
+        <div><small>${esc(q.label || types[q.type])} · ${origins[q.origin]}${q.file?" · "+esc(q.file):""}</small>
+        <div class="q-prompt">${prose(q.prompt)}</div></div></div>
       ${q.ref ? reference(q.ref) : ''}${controls}
       ${a.hint ? `<details class="hints" open><summary>提示 · ${a.hint} / ${q.hints.length}</summary>${sequence(q.hints.slice(0,a.hint))}</details>` : ''}
       <div class="question-actions">
@@ -466,6 +545,7 @@ html { scroll-behavior:auto }
     const a = state.questions[q.id];
     const key = button.dataset.action;
     const pick = button.dataset.pick;
+    if (pick !== undefined || key === 'hint') begin(q);
     if (pick !== undefined) {
       const i = Number(pick);
       if (q.type === 'single') a.selected = [i];
@@ -475,6 +555,7 @@ html { scroll-behavior:auto }
     else if (key === 'favorite') a.favorite = !a.favorite;
     else if (key === 'retry') {
       Object.assign(a, blankQuestion(), {favorite:a.favorite, wrong:a.wrong});
+      delete a.attemptId;
     } else if (key === 'submit') {
       if (!(q.type === 'short' ? a.text.trim() : a.selected.length)) return notify('请先完成作答');
       a.submitted = true;
@@ -482,9 +563,12 @@ html { scroll-behavior:auto }
         a.grade = a.selected.length === q.answer.length && q.answer.every(i => a.selected.includes(i));
         a.wrong = !a.grade;
       }
+      logAttempt(q, a);
     } else if (key === 'self') {
       a.grade = a.checks.length === q.rubric.length;
       a.wrong = !a.grade;
+      const log = state.attempts.find(row => row.id === a.attemptId && row.challengeId === q.id);
+      if (log) Object.assign(log,{correct:a.grade, level:!a.grade?1:a.hint?2:3});
     } else return;
     activity(q.topic);
     nav();
@@ -534,7 +618,7 @@ html { scroll-behavior:auto }
     if (section === 'notes') return heading + `<div class="search-results">${notes()}</div>`;
     const questions = selectedQuestions(section);
     return heading + (questions.length ? `<div class="content-card">${questions.map(question).join('')}</div>` :
-      `<div class="empty">${section === 'wrong' ? '暂无待巩固的错题。' : '点击题目下方的“收藏”，即可在这里找到它。'}<br><a href="${addr('chapter')}">进入章节自测 →</a></div>`);
+      `<div class="empty">${section === 'wrong' ? '暂无待巩固的错题。' : '点击题目下方的“收藏”，即可在这里找到它。'}<br><a href="${addr(hasTests() ? 'chapter' : 'home')}">${hasTests() ? '进入章节自测' : '返回复习清单'} →</a></div>`);
   }
 
   const normalized = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
@@ -542,6 +626,7 @@ html { scroll-behavior:auto }
     const questions = c.questions.filter(q => q.topic === t.id);
     const fields = [c.subject,c.title,t.chapter,t.title,...t.aliases,t.intro,t.why,t.reason,
       t.explanation,...t.steps,t.example.prompt,...t.example.steps,t.example.answer,...t.pitfalls,
+      ...(t.blocks||[]).flatMap(b => [b.label,b.text]), ...Object.keys(t.starterFiles||{}),
       ...t.related.map(link => link.label),...t.refs.flatMap(r => [lookup(c.sources,r.source).title,r.location,r.note])];
     return {c,t, body:normalized(fields.join(' ')), questions:questions.map(q => ({
       q, body:normalized([q.prompt,...(q.options || []),...q.hints,q.explanation,...(q.rubric || []),
@@ -589,6 +674,7 @@ html { scroll-behavior:auto }
   function render(track = true) {
     toggleNav(false);
     const [courseId, page, id, questionId] = location.hash.slice(1).split('/');
+    if (course?.id !== courseId) $('#feedback-notes').checked = false;
     course = lookup(courses,courseId) || courses[0];
     state = memory.get(course.id);
     current = page === 'topic' ? lookup(course.topics,id) : null;
@@ -596,7 +682,7 @@ html { scroll-behavior:auto }
     if (current && track) activity(current.id);
     $('#search').value = '';
     $('#clock').textContent = date();
-    $('#crumb').textContent = course.subject + '　/　' + (current ? current.chapter : screens[section]);
+    $('#crumb').textContent = (current?.chapter === course.subject ? course.title : course.subject) + '　/　' + (current ? current.chapter : screens[section]);
     nav();
     $('#app').innerHTML = `<div class="page">${content(id)}</div>`;
     window.scrollTo({top:0, behavior:'instant'});
@@ -615,7 +701,11 @@ html { scroll-behavior:auto }
     if (!card) return;
     const q = lookup(course.questions,card.dataset.question);
     const a = state.questions[q.id];
-    if (input.classList.contains('short-input')) a.text = input.value;
+    if (input.classList.contains('short-input')) { begin(q); a.text = input.value; }
+    else if (input.hasAttribute('data-error')) {
+      const log = state.attempts.find(row => row.id === a.attemptId && row.challengeId === q.id);
+      if (log) log.errorTags = Array.from(card.querySelectorAll('[data-error]:checked'), el => el.dataset.error);
+    }
     else if (input.hasAttribute('data-check')) {
       a.checks = Array.from(card.querySelectorAll('[data-check]:checked'), el => Number(el.dataset.check));
     } else return;
@@ -650,6 +740,11 @@ html { scroll-behavior:auto }
       nav();
     }
     if (button.dataset.action === 'export') exportFile();
+    if (button.dataset.action === 'feedback') exportFeedback();
+    if (button.hasAttribute('data-starter') && current) {
+      const [path,body] = Object.entries(current.starterFiles)[Number(button.dataset.starter)];
+      download(path.split('/').pop(),body,'text/plain;charset=utf-8');
+    }
     if (button.dataset.action === 'import') $('#import-file').click();
   });
   document.addEventListener('keydown', e => {

@@ -25,6 +25,7 @@ python scripts/extract_documents.py "资料/讲义.pdf" --pages 20-32 -o "work/p
 | PPTX、PPTM、PPSX | `slide` 按演示文稿引用顺序计数。核对隐藏页、动画叠层、图表和备注，脚本只读幻灯片正文。 |
 | DOCX、DOCM | `paragraph` 按文档正文 XML 的段落顺序，含空段和表格单元格内段落。表格按行提取，列以制表符分隔。用章节名和关键词辅助检索，避免推测分页。 |
 | EPUB | `chapter` 按阅读顺序条目计数，`member` 给出包内位置，一个条目可能只是一张封面。 |
+| 源码 | Python、Rust、JS、TS、C、C++、Java、Go、SQL 文件按物理行分段提取，不执行代码。只选用户要学习的文件，先排除私人配置、密钥与生成产物。链接标有行号，查看器不支持行跳转时按标注手动定位。 |
 | TXT、Markdown、HTML | `line` 是原文件行号。HTML 仅读取正文，不执行脚本，不请求图片或其他外部资源。压缩网页应同时标注小节名。 |
 | 图片 | `image` 表示单个文件，优先使用能目视核对的原图。 |
 

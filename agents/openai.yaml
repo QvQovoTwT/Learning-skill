@@ -1,4 +1,4 @@
 interface:
-  display_name: "Learning-skill · 课程复习资料生成器"
-  short_description: "从教材、课件与试题提炼重点，生成带自测的复习网页或离线 PDF"
-  default_prompt: "使用 $learning-skill 帮我梳理课程重点和典型题，生成一份适合我的复习资料。"
+  display_name: "Learning-skill · 学习与实践"
+  short_description: "从教材、源码或论文组织课程与练习，生成网页、PDF 或课程包并诊断薄弱点"
+  default_prompt: "使用 $learning-skill 根据我的目标和材料，规划第一组学习任务、练习及验收方式。"

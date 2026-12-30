@@ -14,7 +14,7 @@ import zlib
 
 from extraction_legacy import legacy
 from extraction_markup import Unavailable, decode, markup, office_or_epub, plain, section
-from inspect_materials import PICTURES, parser, run, windows_ocr
+from inspect_materials import CODE, PICTURES, parser, run, windows_ocr
 
 
 def invoke(name, *args, timeout=90):
@@ -134,6 +134,16 @@ def sections(path, fmt, args):
         yield section("image", 1, text, warnings=[f"{engine} 结果需与原图核对。"])
     elif fmt in {"doc", "ppt"} and not zipfile.is_zipfile(path):
         yield from legacy(path, fmt, args.legacy_convert)
+    elif fmt in CODE:
+        if path.stat().st_size > 32 * 1024 ** 2:
+            raise ValueError("单份源码超过 32 MiB，请按模块拆分。")
+        lines = decode(path.read_bytes()).splitlines()
+        for start in range(0, len(lines), 120):
+            block = lines[start:start+120]
+            row = section("line", start + 1, "\n".join(block), end=start + len(block))
+            # Preserve alignment and indentation, even at a block boundary.
+            row["text"] = "\n".join(block).replace("\x00", "")
+            yield row
     elif fmt in {"txt", "md", "markdown", "html", "htm", "xhtml"}:
         if path.stat().st_size > 32 * 1024 ** 2:
             raise ValueError("单份纯文本超过 32 MiB，请按章节拆分。")

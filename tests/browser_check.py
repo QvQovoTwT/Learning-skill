@@ -123,6 +123,79 @@ def check(folder, screenshots, sample=None):
         time.sleep(0.3)
         assert js("location.hash === '#stats/topic/conditional' && document.querySelector('#note').value === ''")
         print("Incremental update and joint course isolation OK")
+        # Exercise the same packaged template with all four native v2 examples.
+        examples = [load_course(path) for path in sorted((ROOT / "examples/v2").glob("*.json"))]
+        theory = next(c for c in examples if c["id"] == "theory-exam")
+        theory["units"][0]["related"] = [
+            {"course":"literature-research", "topic":"evidence", "label":"核对分母"}]
+        render(examples, html, joint=True)
+        call("Page.reload", ignoreCache=True)
+        time.sleep(0.5)
+        loaded()
+        assert js("document.querySelectorAll('#course-switcher a').length===4")
+
+        def open_topic(cid, uid):
+            js(f"location.hash='{cid}/topic/{uid}'")
+            for _ in range(80):
+                if js(f"!!document.querySelector('#theory') && "
+                      f"document.querySelector('h1.topic-title')?.textContent === "
+                      f"JSON.parse(document.querySelector('#course-data').textContent).courses"
+                      f".find(c=>c.id==='{cid}').topics.find(t=>t.id==='{uid}').title"):
+                    return
+                time.sleep(0.05)
+            raise AssertionError(f"Topic missing: {cid}/{uid}")
+
+        open_topic("theory-exam", "total")
+        assert js("!!document.querySelector('math') || document.querySelector('.lead').textContent.includes('S=n')")
+        assert js("!!document.querySelector('[href=\"#theory-exam/topic/weighted\"]')")
+        assert js("!!document.querySelector('[href=\"#literature-research/topic/evidence\"]')")
+        open_topic("literature-research", "evidence")
+        assert js("document.querySelector('#theory .study-table').innerText.includes('84')")
+        open_topic("skill-practice", "handoff")
+        assert js("document.querySelector('#theory').innerText.includes('经理说')")
+        open_topic("engineering-project", "stock")
+        shot("v2-engineering.png")
+        assert js("!!document.querySelector('[data-starter]') && !!document.querySelector('#theory .study-table')")
+        log = js("""(async () => {
+          const $ = s => document.querySelector(s);
+          const type = (s,v) => { $(s).value=v; $(s).dispatchEvent(new Event('input',{bubbles:true})); };
+          const click = s => $(s).click();
+          const original = HTMLAnchorElement.prototype.click;
+          async function download(s, name) {
+            let result;
+            HTMLAnchorElement.prototype.click = function() {
+              if(this.download !== name) throw Error('Unexpected download: ' + this.download);
+              result = fetch(this.href).then(r=>r.text());
+            };
+            try { click(s); return await result; } finally { HTMLAnchorElement.prototype.click = original; }
+          }
+          const starter = await download('[data-starter]', 'stock.py');
+          if (!starter.includes('NotImplementedError')) throw Error('Unexpected starter');
+          click('[data-action=submit]');
+          if ($('.answer-box')) throw Error('Blank attempt revealed answer');
+          type('#note', 'private note');
+          type('.short-input', 'private answer');
+          click('[data-action=submit]');
+          click('[data-check="0"]');
+          click('[data-action=self]');
+          click('[data-error="边界遗漏"]');
+          click('[data-action=self]');
+          click('[data-action=favorite]');
+          if (!$('.answer-box .study-code')) throw Error('Missing code explanation');
+          return JSON.parse(await download('[data-action=feedback]', 'feedback-log.json'));
+        })()""")
+        assert "private" not in json.dumps(log)
+        assert log["courseId"] == "engineering-project" and log["favorites"] == ["build"]
+        assert len(log["attempts"]) == 1
+        attempt = log["attempts"][0]
+        assert attempt["level"] == 1 and attempt["errorTags"] == ["边界遗漏"]
+        assert attempt["elapsedMs"] >= 0 and attempt["challengeId"] == "build"
+        call("Page.reload", ignoreCache=True)
+        time.sleep(0.5)
+        loaded()
+        assert js("document.querySelector('[data-error=\"边界遗漏\"]').checked")
+        assert js("document.querySelector('#note').value==='private note'")
+        print("Four v2 course types, starter, grading history, private feedback and reload OK")
         ws.send(json.dumps({"id":2, "method":"Browser.close"}))
         proc.wait(timeout=10)
     finally:

@@ -8,6 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT_NAME = "Learning-skill"
 SKILL_NAME = "learning-skill"
 RUNTIME = """SKILL.md LICENSE agents/openai.yaml
+assets/katex/LICENSE assets/katex/katex.min.js schemas/v2.schema.json
+scripts/diagnose_feedback.py scripts/learning_pack.py scripts/project_review.py scripts/study_markup.py
+references/v2.md examples/v2/engineering-project.json examples/v2/literature-research.json
+examples/v2/skill-practice.json examples/v2/theory-exam.json
 assets/profile.example.yaml assets/web-template/app.js assets/web-template/index.html
 assets/web-template/style.css assets/pdf-template/print.css
 examples/probability.json examples/papers.json
@@ -21,7 +25,7 @@ scripts/extraction_markup.py scripts/inspect_materials.py scripts/manage_profile
 scripts/record_source.py scripts/validate_course.py scripts/windows_ocr.ps1""".split()
 PROJECT = RUNTIME + """.gitignore README.md README.zh-CN.md VALIDATION.md
 examples/index.html examples/review-a4.pdf examples/review-mobile.pdf
-tests/browser_check.py tests/test_core.py tests/test_extract.py tests/test_pdf.py
+tests/browser_check.py tests/test_core.py tests/test_extract.py tests/test_pdf.py tests/test_v2.py
 tests/web_interaction.js tools/release.py""".split()
 
 

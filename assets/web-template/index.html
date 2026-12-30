@@ -15,7 +15,10 @@
       <label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索知识点、别名或题目" autocomplete="off"></label>
       <div id="course-switcher" class="course-switcher" aria-label="切换课程"></div>
       <nav id="topic-nav" class="topic-nav"></nav>
-      <div class="side-foot"><button class="text-button" data-action="export">导出复习进度</button><button class="text-button" data-action="import">导入复习进度</button><input id="import-file" type="file" accept="application/json" hidden><span id="save-state">仅保存在本机</span></div>
+      <div class="side-foot">
+        <button class="text-button" data-action="feedback">导出本课诊断日志</button>
+        <label><input type="checkbox" id="feedback-notes"> 附带个人笔记</label>
+        <button class="text-button" data-action="export">导出复习进度</button><button class="text-button" data-action="import">导入复习进度</button><input id="import-file" type="file" accept="application/json" hidden><span id="save-state">仅保存在本机</span></div>
     </aside>
     <main id="content" tabindex="-1">
       <header class="topbar"><span id="crumb">课程复习</span><span id="clock"></span></header>

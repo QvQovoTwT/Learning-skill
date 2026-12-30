@@ -15,7 +15,8 @@ import subprocess
 import tempfile
 
 PICTURES = {"png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"}
-FORMATS = PICTURES | {
+CODE = {"py", "rs", "js", "ts", "c", "cpp", "h", "java", "go", "sql"}
+FORMATS = PICTURES | CODE | {
     "txt", "md", "markdown", "htm", "html", "xhtml", "epub",
     "doc", "docx", "docm", "ppt", "pptx", "pptm", "ppsx", "pdf",
 }

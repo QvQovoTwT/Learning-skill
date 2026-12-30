@@ -1,80 +1,104 @@
-# Learning-skill · 通用课程复习资料生成器
+# Learning-skill · 从资料到一次可检验的练习
 
 [GitHub](https://github.com/QvQovoTwT/Learning-skill) · [English](README.md) · [技能入口](SKILL.md) · [验证记录](VALIDATION.md)
 
-把一门课的教材、课件、讲义和试卷整理成**能直接开始复习的一份网页或 PDF**。每个重点都说明为什么学、怎么用、哪里容易错、回原件读哪一段，以及怎样验证自己学会了。适用于理论和考试课程，纯工程实训不在范围内。
+让 Agent 从教材、试卷、源码或论文中选出一小段值得读的内容，告诉你**读到哪里停、接下来做什么、怎样检查结果**。每次按需要交付独立网页、PDF 或可挂载的课程包。网页和 PDF 可独立使用。
 
-## 先看成品
+## 先试一课
 
-| [网页示例](examples/index.html) | [手机 PDF](examples/review-mobile.pdf) | [A4 PDF](examples/review-a4.pdf) |
+下载[概率论网页](examples/index.html)，在本机浏览器打开「条件概率」。先做一道题，试试提示、重做和笔记。也可以直接看[手机 PDF](examples/review-mobile.pdf) 或 [A4 PDF](examples/review-a4.pdf)。三份示例由同一份 [v1 课程](examples/probability.json) 分别构建，含 2 章、4 个主题和 9 道题。
+
+v2 提供四种自编示例。以下链接是课程源文件，可按下文命令生成成品。
+
+| 学习目标 | 可以交给 Agent 的任务 | 示例 |
 | --- | --- | --- |
-| 下载后在浏览器打开，点击条件概率，尝试答错、重做并写笔记 | 单栏、短段落、大字号 | 可打印，带目录、书签和内部跳转 |
+| 理论应试 | 按老师的考试范围，从往年卷归纳常错步骤，先让我手算再揭晓答案 | [合并两组平均值](examples/v2/theory-exam.json) |
+| 工程项目 | 按源码行号解释筛选逻辑，给我带 TODO 的练习文件，保留核心实现让我写 | [库存阈值检查器](examples/v2/engineering-project.json) |
+| 文献精读 | 把两篇摘要的样本、指标和基线放在一起，指出哪些结论证据不足 | [比较两份模拟摘要](examples/v2/literature-research.json) |
+| 技能训练 | 给一段含糊的交接请求，让我先回复，再按具体行为逐项自评 | [澄清工作交接](examples/v2/skill-practice.json) |
 
-示例均使用自编概率论内容，两章、四个主题、九道题。这里为演示分别执行了三次构建。实际调用每次只交付一个格式。GitHub 仓库中的 HTML 需要先下载到本地。
+## 安装与首次调用
 
-## 在 Codex 中使用
-
-将 `Learning-skill.zip` 中的 `learning-skill` 文件夹解压到客户端的技能目录。Codex 的默认安装位置为 `~/.codex/skills/learning-skill/SKILL.md`。仓库名称为 `Learning-skill`，调用时使用全小写的 `$learning-skill`。如果配置了其他技能根目录，以实际目录为准。打开新会话，输入下面任意一句。
-
-> 使用 $learning-skill，我要复习微观经济学，暂时没有课件。
-
-> 使用 $learning-skill，老师只考第 2 至 5 章。请从讲义、作业和三份往年卷提炼重点，给我能做题的网页。
-
-> 使用 $learning-skill，明天考试，给我一份手机上能离线看的概率论速记。
-
-> 使用 $learning-skill，把操作系统和计组放在同一个复习网页，关联中断和虚拟内存。
-
-只有课名时会引导选择系统复习（默认）、考试诊断补弱或考前速记。根据已知信息补问范围、资料、考试时间与偏好。单门课程保留独立工程。遇到有关联的历史课程先询问，得到明确同意才联合。
-
-用户指定范围和重点优先，范围内按去重后的题频及分值判断。没有题目就看前置关系与实际应用。优先使用用户提供的代表题，标明原题节选、改编题或自编题。网页需先作答，客观题自动判断，简答逐项自评。PDF 的解析紧跟每道题。
-
-代理负责查证来源、分析知识点、讲解和出题。只有公开页面及开放文件可自动读取，按大纲和指定教材、开放教材与讲义、公开视频和配套材料的顺序检索。记录标题、链接、日期、版本和已读范围。登录或付费内容等用户提供。检索受限时标明假设并自编。命令行使用已整理的数据，不会自行调用模型或上传资料。
-
-## 安装与依赖
-
-也可以从 GitHub 克隆项目后安装。已在项目根目录时，跳过前两行。只复制清单中的运行文件，目标文件夹已存在时停止。迁移个人资料与安装技能是两个独立操作。
+使用 Python 3.10 及以上版本。以下命令在 PowerShell 或常见 Unix shell 运行。已有完整项目时跳过前两行。
 
 ```sh
 git clone https://github.com/QvQovoTwT/Learning-skill.git
 cd Learning-skill
-python tools/release.py --install "~/.codex/skills"
-python scripts/build_review.py --doctor
+python tools/release.py --install "$HOME/.codex/skills"
+python "$HOME/.codex/skills/learning-skill/scripts/build_review.py" --doctor
 ```
 
-| 任务 | 工具 |
-| --- | --- |
-| 基础脚本、网页、DOCX/PPTX、EPUB、文本与 HTML | Python 3.10+ 标准库。部分系统命令为 `python3` |
-| PDF 读取 | Poppler 的 pdftotext 或可选 pypdf |
-| 图片与扫描页 | Tesseract 及语言包，Windows 无 Tesseract 时尝试系统 OCR。扫描 PDF 还需 pdftoppm |
-| 旧 DOC/PPT | 仅可信文件用 `--legacy-convert`，需要 LibreOffice 与可用的 Python UNO，或提供转换后的副本 |
-| 生成 PDF | 支持书签输出的新版 Chrome、Chromium 或 Edge，以及相应系统字体。可用 `COURSE_REVIEW_CHROME` 指定程序 |
-| 额外测试 | 浏览器测试用 websocket-client，Windows OCR 测试用 Pillow，均不影响基本使用 |
+`--install` 接收**技能父目录**，自动新建 `learning-skill`。已有同名目标时停止。使用自定义技能根目录时同时修改两条命令的路径。若已有 `Learning-skill.zip`，也可以将其中的 `learning-skill` 文件夹解压到全新的目标位置。两种方式选一种。
 
-提取按原文页、幻灯片、段落、行或章节定位。扫描、图表和复杂公式须人工核对。公式以 Unicode 及线性文本表达。PDF 构建使用临时排版文件和独立浏览器配置，完成后只保留 PDF。Windows PowerShell 读取中文用 `Get-Content -Encoding UTF8`，设置 `$env:PYTHONUTF8="1"`，中文管道还应设置 `$OutputEncoding=[Text.UTF8Encoding]::new($false)`。
+打开新会话，确认只发现一份 `learning-skill/SKILL.md`。仓库名为 `Learning-skill`，调用时用小写的 `$learning-skill`。
 
-## 在本地验证
+> 使用 $learning-skill 帮我复习微观经济学。我只有课名，先找公开教材，安排第一组练习。
 
-以下命令从项目根目录执行。示例使用 `--private` 隔离需求表。首次尝试任选一种构建方式即可。
+> 使用 $learning-skill 按我提供的 Python 项目设计练习。我懂基础循环，请在示例代码行内解释 Python 特有的语法，给我一个需要自己修复的边界问题。
+
+> 使用 $learning-skill 把操作系统和计组放在同一网页，关联中断和虚拟内存。
+
+只有课名时，先选系统学习（默认）、诊断补弱或考前速记。优先按用户范围和老师重点取舍，其次看去重后的题频与分值。缺题时看前置、实际用途和常见错误。优先使用用户提供的代表题，标明原题节选、改编或自编。大课先做地图和眼前的一组内容。
+
+Agent 负责公开检索、选材、讲解和出题。先找大纲、指定教材、开放教材和高校讲义，再看公开课与视频资料。只读取公开页面及开放文件，记录标题、实际链接、访问日期、版本和已读范围。登录或付费材料由用户提供。找不到可靠材料时注明自编部分和缺口。命令行脚本处理已有资料和课程 JSON，不调用模型、不自动上传。
+
+## 构建与更新
+
+在项目根目录执行以下示例。`--private` 跳过全局需求表。打开 `dist/stock/index.html`，查看练习文件，将 `stock.py` 下载到自己的练习目录，补齐函数后自行运行。交卷后对照三个评分点自评。初始模板含 `NotImplementedError`，留给你实现筛选逻辑。
 
 ```sh
-python scripts/analyze_questions.py examples/papers.json
-python scripts/validate_course.py examples/probability.json --strict
-python scripts/build_review.py examples/probability.json -d dist --private --format web
+python scripts/validate_course.py examples/v2/engineering-project.json --strict
+python scripts/build_review.py examples/v2/engineering-project.json --private --format web -d dist/stock
 ```
 
-将最后的 `--format web` 换成 `--mobile` 或 `--print` 可分别生成手机或打印 PDF。`--urgent` 采用紧凑排版，内容精简由编课阶段完成。`--offline` 默认生成 PDF。已明确指定的 `--format web` 或 `--format pdf` 优先。总入口会给重名 PDF 编号，更新网页时检查课程身份与题目 ID。
+按需要选择一种交付。明确指定的格式优先。
 
-- [如何盘点和解析材料](references/materials.md) · [公开资料边界](references/material-acquisition.md) · [试题标注与排序](references/knowledge-prioritization.md)
-- [如何填写课程 JSON](references/course-data.md) · [练习设计](references/exercise-design.md) · [交付检查](references/quality-checklist.md)
-- 联合示例命令为 `python scripts/build_review.py course-a.json course-b.json --joint --format web -d joint/dist`。只在同意后执行。需要本机点击原件时加 `--materials-root 原件目录`，链接以网页位置为基准，跨盘时将原件与工程放在同一盘，或只显示定位。更新前用 `validate_course.py --previous` 检查增删改。
+| 目标 | 参数与效果 |
+| --- | --- |
+| 交互网页 | 常规默认 `--format web`。先答后核对，客观题自动判分，开放题按要点自评。浏览器可另存练习模板，代码由学习者在自己的环境运行。 |
+| 单科 PDF | `--mobile` 选手机，`--print` 选 A4。`--offline` 或 `--urgent` 默认选 PDF，后者采用紧凑排版。每题后紧跟答案和解析。重名 PDF 会自动编号。 |
+| 工作台课程包 | `--format workbench-pack -d dist` 生成 `dist/<课程ID>/pack.json`。把课程目录放到兼容工作台的 `packs/` 下，保持目录名与 ID 相同，再重载工作台。原件与个人进度另存。 |
+| 联合复习 | 每门课默认独立。明确同意后用 `python scripts/build_review.py a.json b.json --joint --format web -d joint/dist`。同课用 `graph` 关联，跨课用单元的 `related`。 |
 
-## 隐私与迁移
+真实课程另建私有工程，将原件、`work/`、`course.json` 和 `dist/` 分开。此时把示例里的 `scripts/` 换成技能脚本的绝对路径。保留上一版 `work/previous.json`，在增量构建前运行 `python scripts/validate_course.py course.json --previous work/previous.json`。保留旧单元、题目 ID 和练习模板。题干、选项、答案或归属变更时给新题分配新 ID。需要从网页打开本机原件时加 `--materials-root 原件目录`，同盘相对路径最稳妥。
 
-为延续旧版偏好和进度，更名后沿用原有配置目录、环境变量和浏览器存储键。默认需求表为 `~/.course-review/profile.yaml`，采用兼容 YAML 1.2 的 JSON 写法。仓库只带[空白示例](assets/profile.example.yaml)。若需手写缩进式 YAML，安装可选 PyYAML。用 `COURSE_REVIEW_HOME` 指定独立私有目录。仅明确的长期偏好才写入 preferences。本次考试日期与复习模式跟随课程，详细命令见[需求表说明](references/requirement-interview.md)。
+- [v2 课程契约、领域模板与变式](references/v2.md) · [v1 课程](references/course-data.md) · [练习设计](references/exercise-design.md)
+- [材料提取](references/materials.md) · [公开资料边界](references/material-acquisition.md) · [试卷排序](references/knowledge-prioritization.md) · [交付检查](references/quality-checklist.md)
 
-网页记录保存在本机浏览器，学习日期取本机当日。网页本身含题目、答案和来源，导出文件含笔记与作答。更换路径、电脑、浏览器或清理数据之前先导出 JSON，再从新网页导入。全局需求表不会替代这份备份。不要发布私人材料、记录或未经授权的课程成品。
+## 反馈与项目验收
 
-## 开发与打包
+- **保存学习进度**。点「导出复习进度」得到含笔记与作答的 JSON。换路径、换电脑、换浏览器或清理数据前先导出，之后在相应网页导入。旧版浏览器键 `course-review:v1:<courseId>` 保留。日期取本机当天。
+- **诊断薄弱点**。点「导出本课诊断日志」，默认不含笔记或作答原文。用下面的命令统计错误、提示依赖、连续未掌握和缺少记录的前置。把诊断交给 Agent 补前置讲解和两道变式。旧版只有末次状态时不推算历史次数和耗时。需要时单独生成错题、收藏和薄弱单元的速查册。
+
+```sh
+python scripts/diagnose_feedback.py feedback-log.json --course course.json -o work/diagnosis.json
+python scripts/build_review.py course.json --private --mobile --export-mistakes-pdf feedback-log.json -d dist
+```
+
+- **项目验收**。在课程中写好 `review` 规则。仅选取需要交付的脱敏文件。核对目录后自行决定是否交给其他 Agent。验收人从 `START_HERE.md` 开始，按量表给出证据、结论和整改建议。`assess` 校验快照、清单和逐项结果，无法从静态文件证明程序实际运行过。以下示例假设 `my-work/stock.py` 是你完成的作品，`result.json` 是验收人返回的结果。
+
+```sh
+python scripts/project_review.py create examples/v2/engineering-project.json --root my-work --include stock.py -o project-review
+python scripts/project_review.py assess project-review result.json
+```
+
+## 可选工具与隐私
+
+| 功能 | 条件 |
+| --- | --- |
+| 网页、课程包、DOCX/PPTX、EPUB、文本、HTML 和源码行号提取 | Python 3.10+ 标准库。源码只读，不自动执行。 |
+| 公式和代码 | 内置轻量代码高亮。构建时有 Node.js 则用随附的 KaTeX 离线生成 MathML。无 Node.js 或无法解析的公式保留 LaTeX 文本。 |
+| PDF 读取与生成 | 读取用 Poppler 的 pdftotext 或 pypdf。生成需支持书签的新版 Chrome、Chromium 或 Edge 和相应字体，`COURSE_REVIEW_CHROME` 可指定浏览器路径。 |
+| 扫描件与旧文档 | 识别用 Tesseract 及语言包，Windows 缺 Tesseract 时尝试系统 OCR。扫描 PDF 另需 pdftoppm。可信 DOC/PPT 用 `--legacy-convert`，需 LibreOffice 与 Python UNO。复杂图表、公式和页序须人工核对。 |
+
+[全局需求表](references/requirement-interview.md) 默认在 `~/.course-review/profile.yaml`。可用 `COURSE_REVIEW_HOME` 更改目录。仅登记课程索引、工程位置和明确的偏好，成绩和笔记留在本地学习记录。仓库只带[空白示例](assets/profile.example.yaml)。默认文件用兼容 YAML 1.2 的 JSON 写法，手写缩进式 YAML 需 PyYAML。`--private` 仅跳过需求表，网页仍会在当前浏览器保存记录。请勿公开个人材料、日志、验收包或未经授权的成品。
+
+## 升级、回退与发布
+
+1. 在扫描目录外更新源码，保留本地修改。干净的 Git 工作区可运行 `git pull --ff-only`。先用 `--install` 在临时父目录试装，运行试装版 `--doctor` 和一个示例。
+2. 核对旧安装有无个人文件，把整个旧版 `learning-skill` 移到**所有技能扫描目录之外**的备份位置。核对备份可读。原安装位置腾空后再按首次安装步骤安装。直接在扫描目录内改名可能产生重复识别。
+3. 新会话确认只有一个入口。若失败，将新目录移出扫描范围，把旧备份放回原位，重开会话。私有课程、需求表与浏览器备份独立保存。
+4. 维护示例时修改 `examples/` 下的源 JSON，先校验再向新目录分别构建所需格式。打开成品检查章节、题目、答案和跳转。更新概率论展示文件时仅替换相应已核对的示例。新增运行文件或测试需同步 `tools/release.py` 的 `RUNTIME` 或 `PROJECT` 白名单。
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -82,6 +106,6 @@ python -B tests/browser_check.py
 python -B tools/release.py --output ../Learning-skill-release
 ```
 
-将 `COURSE_REVIEW_TEST_PDF` 设为 `1` 可包含真实 PDF 构建。`browser_check.py --sample 路径` 可检查可信的其他复习网页的导航和笔记重载。打包按白名单生成技能包 `Learning-skill.zip` 和完整项目包 `Learning-skill-project.zip`，已有同名包时不会覆盖。没有自动发布操作。
+设置 `COURSE_REVIEW_TEST_PDF=1` 可实测 PDF。在 PowerShell 中用 `$env:COURSE_REVIEW_TEST_PDF="1"` 和 `$env:PYTHONUTF8="1"`。浏览器检查需 websocket-client，Windows OCR 测试需 Pillow。打包生成安装包 `Learning-skill.zip` 和完整项目包 `Learning-skill-project.zip`，请选择新输出目录。发布到 GitHub 由维护者另行决定。
 
-借鉴 [book-to-skill](https://github.com/virgiliojr94/book-to-skill) 的分章读取、多来源归纳、主题关联、原文核验与增量更新思路。独立实现的工具和说明按 [MIT](LICENSE) 授权。用户教材、习题、笔记和私人复习成果不在授权范围内。
+分章读取和来源核验借鉴 [book-to-skill](https://github.com/virgiliojr94/book-to-skill)。工具与文档依 [MIT](LICENSE) 授权。KaTeX 使用[随附的 MIT 许可](assets/katex/LICENSE)。教材、试题及私人学习成果归各自权利人所有。

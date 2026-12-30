@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id": "theory-exam",
+  "title": "如何合并两组平均值",
+  "overview": "用两天的图书馆入馆等待记录推导总体平均数。",
+  "archetype": "theory-exam",
+  "mode": "systematic",
+  "sources": [
+    {
+      "id": "case",
+      "kind": "original",
+      "title": "自编课堂材料 · 如何合并两组平均值"
+    }
+  ],
+  "graph": [
+    {
+      "from": "total",
+      "to": "weighted",
+      "relation": "prerequisite"
+    }
+  ],
+  "units": [
+    {
+      "priority": "core",
+      "id": "total",
+      "title": "从均值还原总量",
+      "why_it_matters": "只有平均值和人数时，仍能还原整组的总等待时长。",
+      "core_model": "总时长 $S=n\\bar{x}$。把每个人的等待时间加起来，再平均分回每个人。",
+      "pitfalls": [
+        "别把人次当成分钟。"
+      ],
+      "refs": [
+        {
+          "source": "case",
+          "location": "样本一 · 周一",
+          "note": "看到人数和均值后先还原总量。"
+        }
+      ],
+      "payload": {
+        "assumptions": "每条记录只属于一个人，单位相同。",
+        "derivation_steps": [
+          "写出总和 $S$。",
+          "利用 $\\bar{x}=S/n$ 反求总和。"
+        ],
+        "worked_example": "周一 2 人，均值 8 分钟，总共 16 人·分钟。",
+        "counter_examples": "只知道最大等待时长，无法反推总量。"
+      }
+    },
+    {
+      "priority": "core",
+      "id": "weighted",
+      "title": "合并不同人数的两天",
+      "why_it_matters": "每天来访人数变化时，直接平均每日数据会误判典型体验。",
+      "core_model": "先合并总量，再除以所有人次。",
+      "pitfalls": [
+        "把两天当成等量样本。"
+      ],
+      "refs": [
+        {
+          "source": "case",
+          "location": "样本二 · 周二",
+          "note": "拿到第二天的总量后，用上一节周一的数据合并。"
+        }
+      ],
+      "payload": {
+        "assumptions": "两天的样本互不重复，分母总人次大于零。",
+        "derivation_steps": [
+          "求两天总量。",
+          "$$\\bar{x}=\\frac{n_1\\bar{x}_1+n_2\\bar{x}_2}{n_1+n_2}$$"
+        ],
+        "worked_example": "周二 6 人，均值 4 分钟。两天总量 40，总人次 8，合并均值 5 分钟。",
+        "counter_examples": "直接平均 8 和 4 会得到 6 分钟，忽略了周二的人更多。"
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "sum",
+      "unitId": "total",
+      "type": "single",
+      "prompt": "有 3 人，平均等待 5 分钟，总等待时间是多少人·分钟？",
+      "options": [
+        "5",
+        "8",
+        "15"
+      ],
+      "answer": [
+        2
+      ],
+      "hint": "量纲中需要人次。",
+      "explanation": "人数乘均值等于总量。"
+    },
+    {
+      "id": "vary",
+      "unitId": "weighted",
+      "type": "cloze_proof",
+      "prompt": "若周二只来了 2 人，两组均值仍为 8 和 4 分钟，补全总体均值的分子、分母与结果。",
+      "answer": "分子 24，分母 4，结果 6 分钟。",
+      "hint": "先复原两天的总量。",
+      "explanation": "人数相等时，每组权重都是一半。",
+      "rubric": [
+        "复原总量 16 与 8。",
+        "分母使用两天总人数。",
+        "给出数值和单位。"
+      ]
+    }
+  ]
+}

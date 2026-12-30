@@ -17,6 +17,12 @@ profile.json
 course-review-*.json
 learning-skill-*.json
 course.json
+feedback-log*.json
+project-review/
+.study-run/
+userdata/
+pack.json
+diagnosis*.json
 work/
 .work/
 private/
